@@ -634,7 +634,6 @@
         <h1>✈️ DFR & Delivery Airspace Collision Risk Model</h1>
         <p>Interactive implementation of the expanded bird-strike collision model with multi-phase kinematics and strategic notice separation</p>
       </div>
-      <div class="header-badge">ASTM F3548 Safety Model</div>
     </div>
 
     <!-- URL Parameter, Preset & Computation Controls -->
@@ -650,16 +649,7 @@
         </select>
       </div>
 
-      <div class="toolbar-group">
-        <label for="calcModeSelect">Update Mode:</label>
-        <select id="calcModeSelect" class="btn btn-sm" style="background: var(--bg-card-alt); color: #fff; padding: 6px 10px;">
-          <option value="instant" selected>⚡ Instant (Compute on valid input)</option>
-          <option value="debounce">⏳ 3s Debounce (Wait for typing pause or Blur)</option>
-        </select>
-      </div>
-
       <div class="toolbar-group" style="flex-grow: 0;">
-        <button class="btn btn-accent btn-sm" id="btnExplicitRecompute" title="Instant recomputation (Enter or click)">⚡ Recompute</button>
         <button class="btn btn-primary btn-sm" id="btnCopyUrl">📋 Copy Link</button>
         <button class="btn btn-sm" id="btnResetDefault">↺ Reset</button>
       </div>
@@ -887,17 +877,17 @@
 
       <div class="kpi-card">
         <div class="kpi-label">Unmitigated Delivery Density</div>
-        <div class="kpi-value" id="disp_lambda_unmitigated" style="font-size: 1.15rem; color: var(--text-accent);">2.65 × 10⁻¹¹ /m³</div>
+        <div class="kpi-value" id="disp_lambda_unmitigated" style="font-size: 1.15rem; color: var(--accent-orange);">2.65 × 10⁻¹¹ /m³</div>
         <div class="kpi-sub">λ<sub>unmitigated</sub> = λ<sub>all</sub> · (1 - f<sub>strategic</sub>)</div>
       </div>
     </div>
   </div>
 
-  <!-- Interaction Regimes & Cross-Sectional Area Matrix (N x M) -->
+  <!-- Cross-Sectional Area Matrix for Interaction Regimes -->
   <div class="card">
     <div class="card-header">
       <div>
-        <div class="card-title">⚡ Interaction Regimes & Cross-Sectional Area Matrix (N × M)</div>
+        <div class="card-title">⚡ Cross-Sectional Area Matrix for Interaction Regimes</div>
         <div class="card-subtitle">Kinematic relative velocity and Minkowski-sum collision area A<sub>x</sub> per regime</div>
       </div>
       <div style="display: flex; gap: 8px; align-items: center;">
@@ -992,18 +982,24 @@
     time: { s: 1.0, sec: 1.0, second: 1.0, seconds: 1.0, min: 60.0, mins: 60.0, minute: 60.0, minutes: 60.0, m: 60.0, hr: 3600.0, hrs: 3600.0, hour: 3600.0, hours: 3600.0, h: 3600.0 },
     speed: { 'm/s': 1.0, 'mps': 1.0, 'mph': 0.44704, 'km/h': 1.0 / 3.6, 'kmh': 1.0 / 3.6, 'kph': 1.0 / 3.6, 'kt': 0.514444, 'kts': 0.514444, 'knots': 0.514444, 'ft/s': 0.3048, 'fps': 0.3048, 'fpm': 0.3048 / 60.0 },
     distance: { m: 1.0, meter: 1.0, meters: 1.0, ft: 0.3048, foot: 0.3048, feet: 0.3048, km: 1000.0, mi: 1609.344, mile: 1609.344, miles: 1609.344, NM: 1852.0, nmi: 1852.0 },
-    frequency: { 'Hz': 1.0, '1/s': 1.0, '/s': 1.0, 'cycles/min': 1.0 / 60.0, '1/min': 1.0 / 60.0, '/min': 1.0 / 60.0, 'cycles/hr': 1.0 / 3600.0, '1/hr': 1.0 / 3600.0, '/hr': 1.0 / 3600.0 },
+    frequency: { 'minutes/cycle': 'minutes/cycle', 'min/cycle': 'minutes/cycle', 'mins/cycle': 'minutes/cycle', 'minute/cycle': 'minutes/cycle', 'm/cycle': 'minutes/cycle', 'cycles/min': 1.0 / 60.0, 'cycle/min': 1.0 / 60.0, 'cycles/minute': 1.0 / 60.0, '1/min': 1.0 / 60.0, '/min': 1.0 / 60.0, 'cycles/hr': 1.0 / 3600.0, '1/hr': 1.0 / 3600.0, '/hr': 1.0 / 3600.0 },
     rate: { 'flights/s': 1.0, '/s': 1.0, 'flights/min': 1.0 / 60.0, '/min': 1.0 / 60.0, 'flights/hr': 1.0 / 3600.0, '/hr': 1.0 / 3600.0, 'flights/day': 1.0 / 86400.0, '/day': 1.0 / 86400.0 },
     volume: { 'm3': 1.0, 'm^3': 1.0, 'km3': 1e9, 'km^3': 1e9, 'ft3': Math.pow(0.3048, 3), 'ft^3': Math.pow(0.3048, 3), 'NM3': Math.pow(1852.0, 3), 'NM^3': Math.pow(1852.0, 3), 'mi3': Math.pow(1609.344, 3), 'mi^3': Math.pow(1609.344, 3) },
     area: { 'm2': 1.0, 'm^2': 1.0, 'ft2': Math.pow(0.3048, 2), 'ft^2': Math.pow(0.3048, 2), 'cm2': 1e-4, 'cm^2': 1e-4, 'in2': Math.pow(0.0254, 2), 'in^2': Math.pow(0.0254, 2) }
   };
+
+  function isMinutesPerCycleUnit(unit) {
+    if (!unit) return false;
+    const u = String(unit).toLowerCase().replace(/\s+/g, '');
+    return u === 'minutes/cycle' || u === 'minute/cycle' || u === 'min/cycle' || u === 'mins/cycle' || u === 'm/cycle';
+  }
 
   function parseFlexibleNumber(str, category, defaultUnit) {
     if (str === null || str === undefined) return { valid: false };
     str = String(str).trim();
     if (!str) return { valid: false };
 
-    if (str.includes('/') && !str.includes('flights/') && !str.includes('km/') && !str.includes('m/') && !str.includes('ft/')) {
+    if (str.includes('/') && !str.includes('flights/') && !str.includes('km/') && !str.includes('m/') && !str.includes('ft/') && !str.includes('cycle') && !str.includes('min') && !str.includes('s') && !str.includes('hr')) {
       const parts = str.split('/');
       if (parts.length === 2) {
         const num = parseFloat(parts[0]);
@@ -1041,11 +1037,39 @@
   }
 
   function convertToSi(value, unit, category) {
+    if (category === 'frequency') {
+      if (isMinutesPerCycleUnit(unit)) {
+        return value > 0 ? 1.0 / (value * 60.0) : 0;
+      }
+      if (unit === 'cycles/min' || unit === 'cycle/min' || unit === 'cycles/minute' || unit === '1/min' || unit === '/min') {
+        return value * (1.0 / 60.0);
+      }
+      if (unit === 'cycles/hr' || unit === 'cycle/hr' || unit === '1/hr' || unit === '/hr') {
+        return value * (1.0 / 3600.0);
+      }
+      if (unit === 'Hz' || unit === '1/s' || unit === '/s') {
+        return value;
+      }
+    }
     if (!category || !Units[category] || !unit || Units[category][unit] === undefined) return value;
     return value * Units[category][unit];
   }
 
   function convertFromSi(siValue, unit, category) {
+    if (category === 'frequency') {
+      if (isMinutesPerCycleUnit(unit)) {
+        return siValue > 0 ? 1.0 / (siValue * 60.0) : 0;
+      }
+      if (unit === 'cycles/min' || unit === 'cycle/min' || unit === 'cycles/minute' || unit === '1/min' || unit === '/min') {
+        return siValue * 60.0;
+      }
+      if (unit === 'cycles/hr' || unit === 'cycle/hr' || unit === '1/hr' || unit === '/hr') {
+        return siValue * 3600.0;
+      }
+      if (unit === 'Hz' || unit === '1/s' || unit === '/s') {
+        return siValue;
+      }
+    }
     if (!category || !Units[category] || !unit || Units[category][unit] === undefined) return siValue;
     return siValue / Units[category][unit];
   }
@@ -1146,7 +1170,7 @@
           H: 100.0 * 0.3048,
           H_unit: 'ft',
           F: 2.0 / 360.0,
-          F_unit: 'Hz',
+          F_unit: 'minutes/cycle',
           cycles: (2.0 / 360.0) * 296.5,
           duration: 296.5,
           duration_unit: 's'
@@ -1176,7 +1200,7 @@
           H: 300.0 * 0.3048,
           H_unit: 'ft',
           F: 1.0 / 300.0,
-          F_unit: 'Hz',
+          F_unit: 'minutes/cycle',
           cycles: (1.0 / 300.0) * 3600.0,
           duration: 3600.0,
           duration_unit: 'min'
@@ -1187,7 +1211,6 @@
   }
 
   let state = getDefaultState();
-  let updateMode = 'instant'; // 'instant' | 'debounce'
 
   const Presets = {
     readme: getDefaultState,
@@ -1233,7 +1256,7 @@
           H: 200.0 * 0.3048,
           H_unit: 'ft',
           F: 1.0 / 300.0,
-          F_unit: 'Hz',
+          F_unit: 'minutes/cycle',
           cycles: 10,
           duration: 3000.0,
           duration_unit: 'min'
@@ -1449,11 +1472,11 @@
       const key = `${r.delIdx}_${r.dfrIdx}`;
 
       tr.innerHTML = `
-        <td><strong>Regime (${r.delIdx + 1}, ${r.dfrIdx + 1})</strong></td>
-        <td>${r.delPhase.name} <span class="helper-text">(${r.delPhase.type === 'cruise' ? `${(r.delPhase.vh / 0.44704).toFixed(0)} mph` : `${Math.abs(r.delPhase.vz).toFixed(1)} m/s`})</span></td>
-        <td>${r.dfrPhase.name} <span class="helper-text">(${r.dfrPhase.type === 'cruise' ? `${(r.dfrPhase.vh / 0.44704).toFixed(0)} mph` : `${Math.abs(r.dfrPhase.vz).toFixed(1)} m/s`})</span></td>
+        <td><strong>Regime<br>(${r.delIdx + 1}, ${r.dfrIdx + 1})</strong></td>
+        <td>${r.delPhase.name}<br><span class="helper-text">(${r.delPhase.type === 'cruise' ? `${(r.delPhase.vh / 0.44704).toFixed(0)} mph` : `${Math.abs(r.delPhase.vz).toFixed(1)} m/s`})</span></td>
+        <td>${r.dfrPhase.name}<br><span class="helper-text">(${r.dfrPhase.type === 'cruise' ? `${(r.dfrPhase.vh / 0.44704).toFixed(0)} mph` : `${Math.abs(r.dfrPhase.vz).toFixed(1)} m/s`})</span></td>
         <td class="num-col">${(r.weight * 100).toFixed(1)}%</td>
-        <td class="num-col">${r.vrel.toFixed(2)} m/s <span class="helper-text">(${(r.vrel / 0.44704).toFixed(1)} mph)</span></td>
+        <td class="num-col">${r.vrel.toFixed(2)} m/s<br><span class="helper-text">(${(r.vrel / 0.44704).toFixed(1)} mph)</span></td>
         <td class="num-col">${(r.Drel / 1000).toFixed(2)} km</td>
         <td class="num-col">
           <div class="input-with-unit" style="max-width: 120px; margin-left: auto;">
@@ -1505,64 +1528,66 @@
     const H = 160;
     const pad = 24;
 
-    let tCurDel = 0;
-    const delPoints = [[pad, H - pad]];
+    function buildPoints(phases, totalDuration, xStart0, xEnd0) {
+      if (!phases || phases.length === 0 || totalDuration <= 0) return [];
+      const groundY = H - pad;
+      const maxZ = 150;
+      const chartHeight = H - pad * 2;
 
-    s.deliveryPhases.forEach(p => {
-      const xStart = pad + (tCurDel / TB) * (W / 2 - pad * 2);
-      const xEnd = pad + ((tCurDel + p.duration) / TB) * (W / 2 - pad * 2);
+      let currentZ = 0;
+      let tCur = 0;
+      const points = [];
 
-      if (p.type === 'ascent_descent') {
-        const targetZ = p.direction === 'descent' ? 0 : p.dz;
-        const yEnd = H - pad - (targetZ / 150) * (H - pad * 2);
-        delPoints.push([xEnd, yEnd]);
-      } else {
-        const numOsc = Math.max(3, Math.round(p.duration * (p.F || 0.01) * 3));
-        const amp = ((p.H || 30) / 150) * 15;
-        const baseY = H - pad - (76.2 / 150) * (H - pad * 2);
-        for (let step = 1; step <= 20; step++) {
-          const frac = step / 20;
-          const x = xStart + frac * (xEnd - xStart);
-          const y = baseY + Math.sin(frac * Math.PI * 2 * numOsc) * amp;
-          delPoints.push([x, y]);
+      phases.forEach(p => {
+        const xPhaseStart = xStart0 + (tCur / totalDuration) * (xEnd0 - xStart0);
+        const xPhaseEnd = xStart0 + ((tCur + p.duration) / totalDuration) * (xEnd0 - xStart0);
+
+        if (p.type === 'ascent_descent') {
+          const startZ = currentZ;
+          const targetZ = p.direction === 'descent' ? 0 : (p.dz || 0);
+          const yStart = groundY - (startZ / maxZ) * chartHeight;
+          const yEnd = groundY - (targetZ / maxZ) * chartHeight;
+
+          if (points.length === 0) {
+            points.push([xPhaseStart, yStart]);
+          }
+          points.push([xPhaseEnd, yEnd]);
+          currentZ = targetZ;
+        } else {
+          const baseY = groundY - (currentZ / maxZ) * chartHeight;
+          const amp = Math.min(25, Math.max(5, ((p.H || 30) / maxZ) * chartHeight * 0.25));
+          const cycles = p.cycles || (p.duration * (p.F || 0.0033));
+          const numOsc = Math.max(1, Math.min(30, Math.round(cycles)));
+          const steps = Math.max(20, numOsc * 8);
+
+          const startStep = (points.length === 0) ? 0 : 1;
+          for (let step = startStep; step <= steps; step++) {
+            const frac = step / steps;
+            const x = xPhaseStart + frac * (xPhaseEnd - xPhaseStart);
+            const y = baseY + Math.sin(frac * Math.PI * 2 * numOsc) * amp;
+            points.push([x, y]);
+          }
         }
-      }
-      tCurDel += p.duration;
-    });
+        tCur += p.duration;
+      });
 
-    let tCurDfr = 0;
-    const dfrPoints = [[W / 2 + pad, H - pad]];
-    s.dfrPhases.forEach(p => {
-      const xStart = W / 2 + pad + (tCurDfr / TA) * (W / 2 - pad * 2);
-      const xEnd = W / 2 + pad + ((tCurDfr + p.duration) / TA) * (W / 2 - pad * 2);
+      return points;
+    }
 
-      if (p.type === 'ascent_descent') {
-        const targetZ = p.direction === 'descent' ? 0 : p.dz;
-        const yEnd = H - pad - (targetZ / 150) * (H - pad * 2);
-        dfrPoints.push([xEnd, yEnd]);
-      } else {
-        const baseY = H - pad - (100 / 150) * (H - pad * 2);
-        const amp = ((p.H || 50) / 150) * 18;
-        for (let step = 1; step <= 20; step++) {
-          const frac = step / 20;
-          const x = xStart + frac * (xEnd - xStart);
-          const y = baseY + Math.sin(frac * Math.PI * 2 * 4) * amp;
-          dfrPoints.push([x, y]);
-        }
-      }
-      tCurDfr += p.duration;
-    });
+    const delPoints = buildPoints(s.deliveryPhases, TB, pad, W / 2 - pad);
+    const dfrPoints = buildPoints(s.dfrPhases, TA, W / 2 + pad, W - pad);
 
     function makePath(pts) {
+      if (!pts || pts.length === 0) return '';
       return pts.map((pt, i) => (i === 0 ? `M ${pt[0]} ${pt[1]}` : `L ${pt[0]} ${pt[1]}`)).join(' ');
     }
 
     svg.innerHTML = `
       <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#334155" stroke-width="1.5" />
       <line x1="${W / 2}" y1="10" x2="${W / 2}" y2="${H - 10}" stroke="#334155" stroke-dasharray="4,4" />
-      <path d="${makePath(delPoints)}" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+      ${delPoints.length > 0 ? `<path d="${makePath(delPoints)}" fill="none" stroke="#38bdf8" stroke-width="2.5" />` : ''}
       <text x="${pad}" y="18" fill="#38bdf8" font-size="11" font-weight="bold">Delivery Mission (${TB.toFixed(0)}s)</text>
-      <path d="${makePath(dfrPoints)}" fill="none" stroke="#f43f5e" stroke-width="2.5" />
+      ${dfrPoints.length > 0 ? `<path d="${makePath(dfrPoints)}" fill="none" stroke="#f43f5e" stroke-width="2.5" />` : ''}
       <text x="${W / 2 + pad}" y="18" fill="#f43f5e" font-size="11" font-weight="bold">DFR Mission (${TA.toFixed(0)}s)</text>
     `;
   }
@@ -1594,6 +1619,7 @@
       if (options.unitElement && res.unit && options.unitElement.value !== res.unit) {
         if (Array.from(options.unitElement.options).some(o => o.value === res.unit)) {
           options.unitElement.value = res.unit;
+          if (options.setUnit) options.setUnit(res.unit);
         }
       }
 
@@ -1620,22 +1646,10 @@
       const check = validate();
       if (check.valid) {
         element.parentElement.classList.remove('is-invalid');
-        if (updateMode === 'instant') {
-          // Instantaneous sub-millisecond calculation as user types valid input!
-          commit(check);
-          return;
-        }
+        commit(check);
       } else {
         element.parentElement.classList.add('is-invalid');
       }
-
-      // 3-second debounce mode or fallback
-      debounceTimer = setTimeout(() => {
-        const delayedCheck = validate();
-        if (delayedCheck.valid) {
-          commit(delayedCheck);
-        }
-      }, 3000);
     });
 
     element.addEventListener('blur', () => {
@@ -1665,6 +1679,7 @@
       options.unitElement.addEventListener('change', () => {
         if (debounceTimer) clearTimeout(debounceTimer);
         const newUnit = options.unitElement.value;
+        if (options.setUnit) options.setUnit(newUnit);
         const currentSi = options.getSi ? options.getSi() : 1.0;
         const converted = convertFromSi(currentSi, newUnit, options.category);
         element.value = formatCleanNumber(converted);
@@ -1926,10 +1941,10 @@
           <div class="form-group">
             <label>Oscillation Freq. <span class="symbol">F</span></label>
             <div class="input-with-unit">
-              <input type="text" class="input-phase-f" value="${formatCleanNumber(convertFromSi(phase.F || 0, phase.F_unit || 'Hz', 'frequency'))}">
+              <input type="text" class="input-phase-f" value="${formatCleanNumber(convertFromSi(phase.F || 0, phase.F_unit || 'minutes/cycle', 'frequency'))}">
               <select class="unit-phase-f">
-                <option value="Hz" ${(phase.F_unit || 'Hz') === 'Hz' ? 'selected' : ''}>Hz</option>
-                <option value="cycles/min" ${(phase.F_unit || 'Hz') === 'cycles/min' ? 'selected' : ''}>cycles/min</option>
+                <option value="minutes/cycle" ${(phase.F_unit || 'minutes/cycle') === 'minutes/cycle' ? 'selected' : ''}>minutes/cycle</option>
+                <option value="cycles/min" ${(phase.F_unit || 'minutes/cycle') === 'cycles/min' ? 'selected' : ''}>cycles/min</option>
               </select>
             </div>
           </div>
@@ -2064,7 +2079,8 @@
           setSi: (si) => {
             phase.vh = si;
             phase.distance = phase.vh * phase.duration;
-          }
+          },
+          setUnit: (u) => { phase.vh_unit = u; }
         });
 
         bindInputControl(hInput, {
@@ -2072,7 +2088,8 @@
           unitElement: hUnit,
           min: 0,
           getSi: () => phase.H || 0,
-          setSi: (si) => { phase.H = si; }
+          setSi: (si) => { phase.H = si; },
+          setUnit: (u) => { phase.H_unit = u; }
         });
 
         bindInputControl(fInput, {
@@ -2083,7 +2100,8 @@
           setSi: (si) => {
             phase.F = si;
             phase.cycles = (phase.F || 0) * phase.duration;
-          }
+          },
+          setUnit: (u) => { phase.F_unit = u; }
         });
 
         bindInputControl(durInput, {
@@ -2095,7 +2113,8 @@
             phase.duration = si;
             phase.distance = phase.vh * phase.duration;
             phase.cycles = (phase.F || 0) * phase.duration;
-          }
+          },
+          setUnit: (u) => { phase.duration_unit = u; }
         });
       }
     });
@@ -2218,7 +2237,7 @@
             H,
             H_unit: 'ft',
             F,
-            F_unit: 'Hz',
+            F_unit: 'minutes/cycle',
             cycles: F * dur,
             duration: dur,
             duration_unit: 's'
@@ -2269,7 +2288,7 @@
             H,
             H_unit: 'ft',
             F,
-            F_unit: 'Hz',
+            F_unit: 'minutes/cycle',
             cycles: F * dur,
             duration: dur,
             duration_unit: 'min'
@@ -2325,19 +2344,6 @@
     syncUniversalInputsDisplay();
     renderPhaseLists();
 
-    // Mode Selector
-    const modeSelect = document.getElementById('calcModeSelect');
-    modeSelect.addEventListener('change', (e) => {
-      updateMode = e.target.value;
-      showToast(`Switched update mode to: ${e.target.options[e.target.selectedIndex].text}`);
-    });
-
-    // Explicit Recompute Button
-    document.getElementById('btnExplicitRecompute').addEventListener('click', () => {
-      updateOutputsOnly();
-      showToast('⚡ Recomputed in < 1 ms!');
-    });
-
     // Geometry Calculator Toggle
     const toggleGeom = document.getElementById('toggleGeomCalc');
     const geomPanel = document.getElementById('geomCalcPanel');
@@ -2360,9 +2366,9 @@
         distance_unit: 'mi',
         H: 30.48,
         H_unit: 'ft',
-        F: 0.0055,
-        F_unit: 'Hz',
-        cycles: 1,
+        F: 1.0 / 180.0,
+        F_unit: 'minutes/cycle',
+        cycles: (1.0 / 180.0) * 60.0,
         duration: 60.0,
         duration_unit: 's'
       });
