@@ -28,7 +28,7 @@ flowchart
     E7["Behavior (cruise, ascend/descend)"]
     E8["$$V_B, H_B, F_B$$"]
   end
-  CrossSectionalAreaGraph["Cross-sectional area graph (see example above)"]
+  CrossSectionalAreaGraph["Cross-sectional area graph (see example below)"]
   SizeOfOpArea{{"Size of delivery operations area: $$V_{\text{ops}}$$"}}
   DeliveryRate{{"Rate of delivery flights: $$R_B$$"}}
   DeliveryFlightDuration{{"Delivery flight duration: $$T_B$$"}}
@@ -38,13 +38,13 @@ flowchart
   CrossSectionalAreaEstimation["Estimate combined cross-sectional area based on type of operations, aircraft behavior, relative speeds, etc"]
   subgraph RelativeDistanceFormula ["Relative distance formula"]
     E4["Both cruise/loiter: $$\mathbb{E}[D_{\text{rel}}] \approx \frac{2}{\pi} T (V_A + V_B) \left[ E(k) + \frac{\pi^2 \left(F_A^2 H_A^2 + F_B^2 H_B^2\right)}{4 (V_A + V_B)^2} K(k) \right]$$"]
-    E5["X ascend/descend + Y cruise/loiter: $$\mathbb{E}[D_{\text{rel}}] \approx T \sqrt{V_X^2 + V_Y^2} + \frac{\pi^2 F_Y^2 H_Y^2 V_Y^2 T}{(V_X^2 + V_Y^2)^{3/2}}$$"]
+    E5["X ascend/descend + Y cruise/loiter: $$\mathbb{E}[D_{\text{rel}}] \approx T \sqrt{V_X^2 + V_Y^2} + \frac{\pi^2 F_Y^2 H_Y^2 V_Y^2 T}{4 (V_X^2 + V_Y^2)^{3/2}}$$"]
     E14["Both ascend/descend: $$\mathbb{E}[D_{\text{rel}}] = T \left|{V_A - V_B}\right|$$"]
   end
   subgraph DeliveryDensityFormula ["Delivery flights density formula"]
     E9["$$\lambda_{\text{all deliveries}} = \frac{R_B T_B} {V_{\text{ops}}}$$"]
   end
-  subgraph StrategicMitigationFractionFormula ["Strategic mitigation formula"]
+  subgraph StrategicMitigationFractionFormula ["Strategic mitigation fraction formula"]
     E12["$$f_{\text{strategic}} = 1; T_N \ge T_B$$"]
     E11["$$f_{\text{strategic}} = 1 - \dfrac{{\left(T_B - T_N\right)}^2} {2 T_A T_B}; 0 \le T_N \lt T_B$$"]
   end
@@ -87,6 +87,7 @@ flowchart
   DeliveryRate --> DeliveryDensityFormula
   StrategicMitigationFraction --> StrategicMitigationFormula
   DeliveryFlightDuration --> StrategicMitigationFractionFormula --> StrategicMitigationFraction
+  DFRFlightDuration --> StrategicMitigationFractionFormula
   DFRNotice --> StrategicMitigationFractionFormula
   DFRAnnualFlightQuantity --> AnnualRiskFormula
 ```
@@ -104,14 +105,18 @@ flowchart
   </thead>
   <tbody>
     <tr>
-      <td rowspan="5">Universal</td>
-      <td rowspan="2">DFR operations</td>
+      <td rowspan="6">Universal</td>
+      <td rowspan="3">DFR operations</td>
       <td><i>T<sub>N</sub></i></td>
       <td>Duration of notice given before a DFR flight launches (e.g., 2 minutes)</td>
     </tr>
     <tr>
       <td><i>T</i><sub>A</sub></td>
       <td>Duration of a DFR flight (e.g., 60 minutes)</td>
+    </tr>
+    <tr>
+      <td><i>N</i><sub>annual DFR flights</sub></td>
+      <td>Number of DFR flights per year (e.g., 500 flights/year)</td>
     </tr>
     <tr>
       <td rowspan="3">Delivery operations</td>
@@ -155,7 +160,7 @@ flowchart
     </tr>
     <tr>
       <td>Delivery-DFR interactions</td>
-      <td><i>A</i></td>
+      <td><i>A<sub>x</sub></i></td>
       <td>Combined/effective cross-sectional area for computing collisions; see <a href="#model-cross-sectional-area-via-minkowski-sum">Cross-sectional area via Minkowski sum</a>, estimate using a graph similar to the one in that section appropriate to the pair of aircraft, identifying an elevation angle appropriate to the interactions relevant to the flight behaviors. (e.g., 1.0 m<sup>2</sup>)</td>
     </tr>
   </tbody>
@@ -163,15 +168,15 @@ flowchart
 
 ## Model: relative velocity
 
-With both aircraft moving, the extrusion path of the swept volume is the relative velocity of the two aircraft (the difference between velocities) integrated over flight time.  While this depends heavily on the specifics of any individual pair of flights, it is useful to consider a classes of behaviors.
+With both aircraft moving, the extrusion path of the swept volume is the relative velocity of the two aircraft (the difference between velocities) integrated over flight time.  While this depends heavily on the specifics of any individual pair of flights, it is useful to consider classes of behaviors.
 
 ### Cruise within a horizontal plane
 
 If each aircraft is traveling in a random direction horizontally but not changing elevation, the expected value of total relative distance (integral of relative velocity) is:
 
-$$\mathbb{E}[D_{\text{rel}}] = \frac{2}{\pi} (D_A + D_B) \, E\left(\frac{2\sqrt{D_A D_B}}{D_A + D_B}\right)$$
+$$\mathbb{E}[D_{\text{rel}}] = \frac{2}{\pi} T (V_A + V_B) \, E(k)$$
 
-where $D_A$ is the total distance traveled by aircraft A, $D_B$ is the total distance traveled by aircraft B, and $E(k) = \int_0^{\pi/2} \sqrt{1 - k^2 \sin^2\phi} \, d\phi$ is the complete elliptic integral of the second kind.  [See derivation.](./derivations.md#cruise-within-a-horizontal-plane)
+where $k = \frac{2\sqrt{V_A V_B}}{V_A + V_B}$, $V_A$ is the speed of aircraft A, $V_B$ is the speed of aircraft B, $T$ is the duration of the encounter, and $E(k) = \int_0^{\pi/2} \sqrt{1 - k^2 \sin^2\phi} \, d\phi$ is the complete elliptic integral of the second kind.  [See derivation.](./derivations.md#cruise-within-a-horizontal-plane)
 
 ### Waypoint paths within a horizontal plane
 
@@ -185,17 +190,25 @@ $$z_A(t) = \frac{H_A}{2} \cos(2\pi F_A t), \qquad z_B(t) = \frac{H_B}{2} \cos(2\
 
 In this case, the expected value of total relative distance can be approximated (when $V_A \neq V_B$) as:
 
-$$\mathbb{E}[D_{\text{rel}}] \approx \frac{2}{\pi} (D_A + D_B) \left[ E(k) + \frac{\pi^2 \left(F_A^2 H_A^2 + F_B^2 H_B^2\right)}{4 (V_A + V_B)^2} K(k) \right]$$
+$$\mathbb{E}[D_{\text{rel}}] \approx \frac{2}{\pi} T (V_A + V_B) \left[ E(k) + \frac{\pi^2 \left(F_A^2 H_A^2 + F_B^2 H_B^2\right)}{4 (V_A + V_B)^2} K(k) \right]$$
 
-where $K(k)$ is the complete elliptic integral of the first kind.  [See derivation.](./derivations.md#cruise-with-vertical-oscillations)
+where $k = \frac{2\sqrt{V_A V_B}}{V_A + V_B}$, $E(k)$ is the complete elliptic integral of the second kind, and $K(k) = \int_0^{\pi/2} \frac{d\phi}{\sqrt{1 - k^2 \sin^2\phi}}$ is the complete elliptic integral of the first kind.  [See derivation.](./derivations.md#cruise-with-vertical-oscillations)
 
 ### Hover climb/descent + cruise
 
-If one aircraft ascends or descends in place while the other aircraft behaves as above (cruise with vertical oscillations), the expected value of total relative distance can be approximated as:
+If one aircraft ($X$) ascends or descends in place at speed $V_X$ while the other aircraft ($Y$) behaves as above (cruise at horizontal speed $V_Y$ with vertical oscillations $H_Y, F_Y$), the expected value of total relative distance can be approximated as:
 
-$$D_{\text{rel}} \approx \sqrt{D_A^2 + D_B^2} + \frac{\pi^2 F_B^2 H_B^2 D_B^2 T^2}{(D_A^2 + D_B^2)^{3/2}}$$
+$$\mathbb{E}[D_{\text{rel}}] \approx T \sqrt{V_X^2 + V_Y^2} + \frac{\pi^2 F_Y^2 H_Y^2 V_Y^2 T}{4 (V_X^2 + V_Y^2)^{3/2}}$$
 
 [See derivation.]()
+
+### Hover climb/descent for both aircraft
+
+If both aircraft ascend or descend in place:
+
+$$\mathbb{E}[D_{\text{rel}}] = T \left| V_A - V_B \right|$$
+
+where $V_A$ and $V_B$ are vertical velocities (positive for ascent, negative for descent).  [See derivation.]()
 
 ## Model: cross-sectional area via Minkowski sum
 
