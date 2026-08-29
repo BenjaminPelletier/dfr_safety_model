@@ -166,6 +166,41 @@ flowchart
   </tbody>
 </table>
 
+### Flight phases
+
+In practice, operational flights are not restricted to a single monolithic behavior; instead, missions are partitioned into multiple distinct flight phases (e.g., vertical takeoff/climb, horizontal transit or loiter, and vertical descent/landing).
+
+The pipeline shown above evaluates risk under a single assumed pair of flight behaviors. To estimate the overall collision rate for complete operations, we can define $N$ phases for delivery flights and $M$ phases for DFR flights:
+
+1. **Phase time fractions:**
+   - For delivery flights, phase $i \in \{1, \dots, N\}$ has duration $t_{B,i}$, representing a time fraction $w_{B,i} = \frac{t_{B,i}}{T_B}$, where $\sum_{i=1}^N w_{B,i} = 1$.
+   - For DFR flights, phase $j \in \{1, \dots, M\}$ has duration $t_{A,j}$, representing a time fraction $w_{A,j} = \frac{t_{A,j}}{T_A}$, where $\sum_{j=1}^M w_{A,j} = 1$.
+
+2. **Joint regime probabilities:**
+   The simultaneous occurrence of delivery phase $i$ and DFR phase $j$ defines an interaction regime $(i, j)$ with weight:
+   $$w_{ij} = w_{B,i} \cdot w_{A,j}, \qquad \sum_{i=1}^N \sum_{j=1}^M w_{ij} = 1$$
+
+3. **Regime-specific parameters:**
+   For each interaction regime $(i, j)$, the user evaluates the corresponding relative distance formula and selects the appropriate combined cross-sectional area $A_{x,ij}$ from an $N \times M$ matrix (since $A_x$ depends on the relative kinematics of both aircraft during that specific regime).
+
+4. **Weighted overall collision rate:**
+   The total annual collision rate is the probability-weighted sum of the collision rates across all $N \times M$ regimes:
+   $$\mathbb{E}[N_{\text{collisions,annual}}] = \sum_{i=1}^N \sum_{j=1}^M w_{ij} \, \mathbb{E}[N_{\text{collisions,annual}}^{(i,j)}]$$
+
+#### Example: Segmented delivery flight vs. cruising DFR flight
+
+Suppose a delivery flight lasts $T_B = 6\text{ minutes}$ ($360\text{ s}$) with three phases:
+- **Phase 1 (Climb in place):** Ascends $250\text{ ft}$ ($76.2\text{ m}$) at $3\text{ m/s}$. Duration $= 25.4\text{ s} \implies w_{B,1} \approx 7.0\%$.
+- **Phase 2 (Cruise):** Cruises at $60\text{ mph}$ with $H_B = 100\text{ ft}$ and $F_B = 2 / (6\text{ min})$ for $296.5\text{ s} \implies w_{B,2} \approx 82.4\%$.
+- **Phase 3 (Descent in place):** Descends $250\text{ ft}$ ($76.2\text{ m}$) at $2\text{ m/s}$. Duration $= 38.1\text{ s} \implies w_{B,3} \approx 10.6\%$.
+
+If the DFR aircraft is assumed to cruise/loiter throughout its flight ($M = 1$, $w_{A,1} = 1.0$), there are $3 \times 1 = 3$ interaction regimes:
+- **Regime (1, 1):** Delivery climbing in place ($3\text{ m/s}$) + DFR cruising ($w_{1,1} \approx 0.070$)
+- **Regime (2, 1):** Delivery cruising ($60\text{ mph}$) + DFR cruising ($w_{2,1} \approx 0.824$)
+- **Regime (3, 1):** Delivery descending in place ($2\text{ m/s}$) + DFR cruising ($w_{3,1} \approx 0.106$)
+
+The model calculates the collision rate for each regime using its respective kinematics and $A_x$, then sums them weighted by $w_{ij}$.
+
 ## Model: relative velocity
 
 With both aircraft moving, the extrusion path of the swept volume is the relative velocity of the two aircraft (the difference between velocities) integrated over flight time.  While this depends heavily on the specifics of any individual pair of flights, it is useful to consider classes of behaviors.
