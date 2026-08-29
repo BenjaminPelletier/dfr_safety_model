@@ -200,7 +200,7 @@ If one aircraft ($X$) ascends or descends in place at speed $V_X$ while the othe
 
 $$\mathbb{E}[D_{\text{rel}}] \approx T \sqrt{V_X^2 + V_Y^2} + \frac{\pi^2 F_Y^2 H_Y^2 V_Y^2 T}{4 (V_X^2 + V_Y^2)^{3/2}}$$
 
-[See derivation.]()
+[See derivation.](./derivations.md#hover-climbdescent--cruise)
 
 ### Hover climb/descent for both aircraft
 
@@ -208,7 +208,7 @@ If both aircraft ascend or descend in place:
 
 $$\mathbb{E}[D_{\text{rel}}] = T \left| V_A - V_B \right|$$
 
-where $V_A$ and $V_B$ are vertical velocities (positive for ascent, negative for descent).  [See derivation.]()
+where $V_A$ and $V_B$ are vertical velocities (positive for ascent, negative for descent).  [See derivation.](./derivations.md#hover-climbdescent-for-both-aircraft)
 
 ## Model: cross-sectional area via Minkowski sum
 
@@ -235,3 +235,17 @@ The graph below shows the range of values for combined cross-sectional area as a
 
 ![Combined cross-sectional area versus relative elevation angle](./assets/combined_area_x10_hummingbird.png)<br>
 _Generated with [plot_elevation.py](./cross_sections/plot_elevation.py)._
+
+## Model: mitigation via strategic coordination
+
+When a DFR flight provides notice $T_N$ prior to launch, all future delivery flight launches are halted until the DFR flight completes (duration $T_A$). However, delivery flights already airborne at the time notice is received continue their flights normally (each lasting duration $T_B$).
+
+To account for this operational rule, the model computes the fraction of delivery encounters strategically mitigated, $f_{\text{strategic}}$, by comparing the total delivery flight time overlapping with the DFR flight against the uninterrupted baseline (continuous delivery operations without a ground stop):
+
+$$f_{\text{strategic}} = \begin{cases} 1 - \dfrac{(T_B - T_N)^2}{2 T_A T_B}, & 0 \le T_N < T_B \\ 1, & T_N \ge T_B \end{cases}$$
+
+The unmitigated delivery drone density encountered by the DFR flight is then:
+
+$$\lambda_{\text{unmitigated}} = \lambda_{\text{all deliveries}} (1 - f_{\text{strategic}})$$
+
+If the notice duration equals or exceeds the delivery flight duration ($T_N \ge T_B$), all airborne delivery flights will have completed and landed before the DFR aircraft launches, achieving complete strategic separation ($f_{\text{strategic}} = 1$, $\lambda_{\text{unmitigated}} = 0$).  [See derivation.](./derivations.md#strategic-mitigation-fraction)
