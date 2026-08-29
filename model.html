@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DFR & Delivery Airspace Safety Model</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-alt: #334155;
+      --bg-input: #0f172a;
+      --border-color: #334155;
+      --border-focus: #38bdf8;
+      --border-error: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-accent: #38bdf8;
+      --accent-green: #10b981;
+      --accent-orange: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --accent-blue: #3b82f6;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 4px 16px -1px rgba(0, 0, 0, 0.4), 0 2px 6px -2px rgba(0, 0, 0, 0.3);
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px 30px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .header-badge {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--text-accent);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* URL & Preset Controls */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-grow: 1;
+    }
+
+    .toolbar-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .url-input-container {
+      display: flex;
+      flex-grow: 1;
+      gap: 6px;
+    }
+
+    .url-input-container input {
+      flex-grow: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .btn {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: #475569;
+      border-color: #64748b;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    .btn-success {
+      background: #059669;
+      border-color: #34d399;
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      border-color: #f87171;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+    }
+
+    /* Grid Layouts */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: normal;
+    }
+
+    /* Input Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group label .symbol {
+      font-family: var(--font-mono);
+      color: var(--text-accent);
+      font-weight: 700;
+    }
+
+    .input-with-unit {
+      display: flex;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-with-unit:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .input-with-unit.is-invalid {
+      border-color: var(--border-error) !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25) !important;
+    }
+
+    .input-with-unit.flash-revert {
+      animation: flashRevertAnim 0.8s ease;
+    }
+
+    @keyframes flashRevertAnim {
+      0% { background-color: rgba(245, 158, 11, 0.5); }
+      100% { background-color: var(--bg-input); }
+    }
+
+    .input-with-unit input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-family: var(--font-mono);
+      outline: none;
+    }
+
+    .input-with-unit select {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border: none;
+      border-left: 1px solid var(--border-color);
+      padding: 0 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .helper-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Dynamic Phase Cards */
+    .phases-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .phase-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .phase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .phase-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phase-badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .badge-fraction {
+      background: rgba(168, 85, 247, 0.2);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+    }
+
+    .phase-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .phase-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    /* Table Styles */
+    .table-container {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(51, 65, 85, 0.3);
+    }
+
+    .num-col {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    /* KPI and Results Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: #fff;
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Hero Risk Section */
+    .hero-results {
+      background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+      border: 2px solid #6366f1;
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.25);
+    }
+
+    .hero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+      padding-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .hero-stat {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-stat-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #a5b4fc;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hero-stat-value {
+      font-size: 2rem;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      color: #38bdf8;
+    }
+
+    .hero-stat-desc {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    /* Mitigation Progress Bar */
+    .progress-bar-container {
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: 9999px;
+      height: 12px;
+      width: 100%;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      border-radius: 9999px;
+      transition: width 0.3s ease;
+    }
+
+    /* SVG Altitude Profile Diagram */
+    .visualizer-container {
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    svg.chart-svg {
+      width: 100%;
+      height: 160px;
+      display: block;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0284c7;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 1000;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .details-toggle {
+      cursor: pointer;
+      user-select: none;
+      color: var(--text-accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .details-toggle:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      body {
+        padding: 12px;
+      }
+      .grid-2col {
+        grid-template-columns: 1fr;
+      }
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header & URL Scenario Toolbar -->
+  <header>
+    <div class="header-top">
+      <div class="header-title">
+        <h1>✈️ DFR & Delivery Airspace Collision Risk Model</h1>
+        <p>Interactive implementation of the expanded bird-strike collision model with multi-phase kinematics and strategic notice separation</p>
+      </div>
+      <div class="header-badge">ASTM F3548 Safety Model</div>
+    </div>
+
+    <!-- URL Parameter & Preset Manager -->
+    <div class="toolbar-row">
+      <div class="toolbar-group">
+        <label for="scenarioPreset">Preset Scenarios:</label>
+        <select id="scenarioPreset" class="btn btn-sm" style="background: var(--bg-card-alt); color: #fff; padding: 6px 10px;">
+          <option value="readme">README Baseline Example (Wing Hummingbird vs Quadcopter)</option>
+          <option value="urban_high">High-Density Urban Delivery (500 flights/hr)</option>
+          <option value="zero_notice">Zero Notice / Worst-Case (TN = 0 min)</option>
+          <option value="full_mitigation">Full Strategic Separation (TN ≥ TB)</option>
+          <option value="multiphase_dfr">Multi-Phase DFR Patrol (Climb, Cruise, Descent)</option>
+        </select>
+      </div>
+
+      <div class="toolbar-group">
+        <button class="btn btn-primary btn-sm" id="btnCopyUrl">📋 Copy Shareable Link</button>
+        <button class="btn btn-sm" id="btnResetDefault">↺ Reset Defaults</button>
+      </div>
+    </div>
+
+    <!-- Direct URL / GET Parameter Input Bar -->
+    <div class="toolbar-row">
+      <div class="toolbar-group" style="width: 100%;">
+        <label for="urlImportInput">Load Scenario from URL / GET Query:</label>
+        <div class="url-input-container">
+          <input type="text" id="urlImportInput" placeholder="Paste full URL with GET params or query string (e.g. tn=2min&rb=100/hr&vops=8.4e9)...">
+          <button class="btn btn-success btn-sm" id="btnApplyUrl">Apply URL / Params</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Universal Input Parameters -->
+  <div class="grid-2col">
+    <!-- DFR Operations Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🚨 DFR Flight Operations</div>
+        <div class="card-subtitle">Global DFR parameters</div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="input_tn">Notice Duration <span class="symbol">T<sub>N</sub></span></label>
+          <div class="input-with-unit" id="container_tn">
+            <input type="text" id="input_tn" data-path="universal.tn" value="2">
+            <select id="unit_tn" data-path-unit="universal.tn">
+              <option value="s">s</option>
+              <option value="min" selected>min</option>
+              <option value="hr">hr</option>
+            </select>
+          </div>
+          <div class="helper-text">Advance notice before DFR launch</div>
+        </div>
+
+        <div class="form-group">
+          <label for="input_ta">Total Flight Duration <span class="symbol">T<sub>A</sub></span></label>
+          <div class="input-with-unit" id="container_ta">
+            <input type="text" id="input_ta" data-path="universal.ta" value="60">
+            <select id="unit_ta" data-path-unit="universal.ta">
+              <option value="s">s</option>
+              <option value="min" selected>min</option>
+              <option value="hr">hr</option>
+            </select>
+          </div>
+          <div class="helper-text">Synchronized with DFR phase durations</div>
+        </div>
+
+        <div class="form-group">
+          <label for="input_ndfr">Annual DFR Flights <span class="symbol">N<sub>annual</sub></span></label>
+          <div class="input-with-unit" id="container_ndfr">
+            <input type="text" id="input_ndfr" data-path="universal.ndfr" value="500">
+            <select id="unit_ndfr" data-path-unit="universal.ndfr" disabled>
+              <option value="flights/yr" selected>flights/yr</option>
+            </select>
+          </div>
+          <div class="helper-text">Total DFR operations per year</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delivery Operations Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📦 Delivery Drone Operations</div>
+        <div class="card-subtitle">Global delivery traffic parameters</div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="input_tb">Total Flight Duration <span class="symbol">T<sub>B</sub></span></label>
+          <div class="input-with-unit" id="container_tb">
+            <input type="text" id="input_tb" data-path="universal.tb" value="6">
+            <select id="unit_tb" data-path-unit="universal.tb">
+              <option value="s">s</option>
+              <option value="min" selected>min</option>
+              <option value="hr">hr</option>
+            </select>
+          </div>
+          <div class="helper-text">Synchronized with delivery phase durations</div>
+        </div>
+
+        <div class="form-group">
+          <label for="input_rb">Delivery Launch Rate <span class="symbol">R<sub>B</sub></span></label>
+          <div class="input-with-unit" id="container_rb">
+            <input type="text" id="input_rb" data-path="universal.rb" value="100">
+            <select id="unit_rb" data-path-unit="universal.rb">
+              <option value="flights/hr" selected>flights/hr</option>
+              <option value="flights/min">flights/min</option>
+              <option value="flights/day">flights/day</option>
+              <option value="flights/s">flights/s</option>
+            </select>
+          </div>
+          <div class="helper-text">Flight origination rate</div>
+        </div>
+
+        <div class="form-group">
+          <label for="input_vops">Operational Volume <span class="symbol">V<sub>ops</sub></span></label>
+          <div class="input-with-unit" id="container_vops">
+            <input type="text" id="input_vops" data-path="universal.vops" value="8.379e9">
+            <select id="unit_vops" data-path-unit="universal.vops">
+              <option value="m3" selected>m³</option>
+              <option value="km3">km³</option>
+              <option value="ft3">ft³</option>
+              <option value="NM3">NM³</option>
+            </select>
+          </div>
+          <div class="helper-text">Effective airspace volume</div>
+        </div>
+      </div>
+
+      <!-- Geometry Volume Calculator Toggle -->
+      <div>
+        <span class="details-toggle" id="toggleGeomCalc">📐 Cylinder Geometry Calculator (Radius & Ceiling) ▼</span>
+        <div id="geomCalcPanel" style="display: none; margin-top: 10px; padding: 12px; background: var(--bg-card-alt); border-radius: var(--radius-sm);">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="input_rops">Ops Radius <span class="symbol">R<sub>ops</sub></span></label>
+              <div class="input-with-unit">
+                <input type="text" id="input_rops" value="5">
+                <select id="unit_rops">
+                  <option value="km" selected>km</option>
+                  <option value="m">m</option>
+                  <option value="mi">mi</option>
+                  <option value="NM">NM</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="input_hops">Ops Ceiling <span class="symbol">H<sub>ops</sub></span></label>
+              <div class="input-with-unit">
+                <input type="text" id="input_hops" value="350">
+                <select id="unit_hops">
+                  <option value="ft" selected>ft</option>
+                  <option value="m">m</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="helper-text" style="margin-top: 6px;">Volume V<sub>ops</sub> = π · R<sub>ops</sub>² · H<sub>ops</sub> (automatically synchronized)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Flight Phases Section -->
+  <div class="grid-2col">
+    <!-- Delivery Flight Phases -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📦 Delivery Flight Phases (<span id="count_del_phases">3</span>)</div>
+          <div class="card-subtitle">Total Duration: <strong id="summary_tb_dur" class="symbol">360.0 s (6.0 min)</strong></div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnAddDeliveryPhase">+ Add Phase</button>
+      </div>
+
+      <div class="phases-list" id="deliveryPhasesList">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- DFR Flight Phases -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🚨 DFR Flight Phases (<span id="count_dfr_phases">1</span>)</div>
+          <div class="card-subtitle">Total Duration: <strong id="summary_ta_dur" class="symbol">3600.0 s (60.0 min)</strong></div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnAddDfrPhase">+ Add Phase</button>
+      </div>
+
+      <div class="phases-list" id="dfrPhasesList">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Altitude Profile Visualizer -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📈 Mission Altitude & Flight Profile Visualizer</div>
+      <div class="card-subtitle">Trajectory progression across flight phases</div>
+    </div>
+    <div class="visualizer-container">
+      <svg id="profileChartSvg" class="chart-svg" viewBox="0 0 1000 160" preserveAspectRatio="none">
+        <!-- Rendered dynamically -->
+      </svg>
+    </div>
+  </div>
+
+  <!-- Strategic Deconfliction & Traffic Density (Intermediate Calculations) -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🛡️ Strategic Deconfliction & Encounter Traffic Density</div>
+      <div class="card-subtitle">Intermediate quantities derived from operational notice and volume</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Instantaneous Delivery Flights</div>
+        <div class="kpi-value" id="disp_airborne_count">10.0</div>
+        <div class="kpi-sub">λ<sub>active</sub> = R<sub>B</sub> · T<sub>B</sub></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Baseline Delivery Density</div>
+        <div class="kpi-value" id="disp_lambda_all" style="font-size: 1.15rem;">1.19 × 10⁻⁹ /m³</div>
+        <div class="kpi-sub">λ<sub>all</sub> = R<sub>B</sub>·T<sub>B</sub> / V<sub>ops</sub></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Strategic Mitigation Fraction</div>
+        <div class="kpi-value" id="disp_f_strategic" style="color: var(--accent-green);">97.78%</div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="bar_f_strategic" style="width: 97.78%;"></div>
+        </div>
+        <div class="kpi-sub" id="disp_f_strategic_formula">f<sub>strategic</sub> = 1 - (T<sub>B</sub>-T<sub>N</sub>)² / (2 T<sub>A</sub> T<sub>B</sub>)</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Unmitigated Delivery Density</div>
+        <div class="kpi-value" id="disp_lambda_unmitigated" style="font-size: 1.15rem; color: var(--text-accent);">2.65 × 10⁻¹¹ /m³</div>
+        <div class="kpi-sub">λ<sub>unmitigated</sub> = λ<sub>all</sub> · (1 - f<sub>strategic</sub>)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interaction Regimes & Cross-Sectional Area Matrix (N x M) -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">⚡ Interaction Regimes & Cross-Sectional Area Matrix (N × M)</div>
+        <div class="card-subtitle">Kinematic relative velocity and Minkowski-sum collision area A<sub>x</sub> per regime</div>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <label for="bulkAxInput" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Set All A<sub>x</sub>:</label>
+        <div class="input-with-unit" style="max-width: 140px;">
+          <input type="text" id="bulkAxInput" value="1.0">
+          <select id="bulkAxUnit">
+            <option value="m2" selected>m²</option>
+            <option value="ft2">ft²</option>
+            <option value="cm2">cm²</option>
+          </select>
+        </div>
+        <button class="btn btn-sm" id="btnApplyBulkAx">Apply</button>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table id="regimesTable">
+        <thead>
+          <tr>
+            <th>Regime (i, j)</th>
+            <th>Delivery Phase (i)</th>
+            <th>DFR Phase (j)</th>
+            <th class="num-col">Weight w<sub>ij</sub></th>
+            <th class="num-col">Relative Speed v̄<sub>rel</sub></th>
+            <th class="num-col">DFR Rel. Dist. D<sub>rel</sub></th>
+            <th class="num-col" style="min-width: 140px;">Combined Area A<sub>x,ij</sub></th>
+            <th class="num-col">Swept Volume V<sub>swept</sub></th>
+            <th class="num-col">Collisions / DFR Flight</th>
+          </tr>
+        </thead>
+        <tbody id="regimesTableBody">
+          <!-- Rendered dynamically -->
+        </tbody>
+        <tfoot id="regimesTableFoot" style="background: rgba(15, 23, 42, 0.95); font-weight: 700;">
+          <!-- Summary rendered dynamically -->
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- Hero Final Results: Annual Collision Risk & Rate -->
+  <div class="hero-results">
+    <div class="hero-header">
+      <div class="hero-title">🎯 Final Safety Case Results: Annual Collision Risk</div>
+      <div class="header-badge" style="background: rgba(99, 102, 241, 0.2); border-color: #818cf8; color: #c7d2fe;">
+        Poissonic Bird-Strike Formulation
+      </div>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-stat">
+        <div class="hero-stat-label">Expected Collisions / DFR Flight</div>
+        <div class="hero-stat-value" id="res_coll_per_flight">2.56 × 10⁻⁶</div>
+        <div class="hero-stat-desc">𝔼[N<sub>coll, DFR flight</sub>] = λ<sub>unmitigated</sub> · V<sub>swept,DFR</sub></div>
+      </div>
+
+      <div class="hero-stat">
+        <div class="hero-stat-label">Expected Annual Collisions</div>
+        <div class="hero-stat-value" id="res_coll_annual" style="color: var(--accent-green);">1.28 × 10⁻³</div>
+        <div class="hero-stat-desc">𝔼[N<sub>coll, annual</sub>] = N<sub>annual</sub> · 𝔼[N<sub>coll, DFR</sub>]</div>
+      </div>
+
+      <div class="hero-stat">
+        <div class="hero-stat-label">Expected Collision Interval</div>
+        <div class="hero-stat-value" id="res_interval" style="color: #facc15;">781 Years</div>
+        <div class="hero-stat-desc">Mean expected time between encounters</div>
+      </div>
+
+      <div class="hero-stat">
+        <div class="hero-stat-label">Collisions per 1M DFR Flights</div>
+        <div class="hero-stat-value" id="res_coll_per_million">2.56</div>
+        <div class="hero-stat-desc">Standard aviation safety metric (TLS context)</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="status-toast" id="statusToast">Link copied to clipboard!</div>
+
+<!-- Embedded JS Model Engine & Reactive Controllers -->
+<script>
+/**
+ * DFR Safety Model - Complete Self-Contained Engine
+ */
+(function() {
+  'use strict';
+
+  // --- UNIT CONVERSION UTILITIES ---
+  const Units = {
+    // Time -> SI base: seconds
+    time: {
+      s: 1.0,
+      sec: 1.0,
+      second: 1.0,
+      seconds: 1.0,
+      min: 60.0,
+      mins: 60.0,
+      minute: 60.0,
+      minutes: 60.0,
+      m: 60.0,
+      hr: 3600.0,
+      hrs: 3600.0,
+      hour: 3600.0,
+      hours: 3600.0,
+      h: 3600.0
+    },
+    // Speed -> SI base: m/s
+    speed: {
+      'm/s': 1.0,
+      'mps': 1.0,
+      'mph': 0.44704,
+      'km/h': 1.0 / 3.6,
+      'kmh': 1.0 / 3.6,
+      'kph': 1.0 / 3.6,
+      'kt': 0.514444,
+      'kts': 0.514444,
+      'knots': 0.514444,
+      'knot': 0.514444,
+      'ft/s': 0.3048,
+      'fps': 0.3048,
+      'fpm': 0.3048 / 60.0
+    },
+    // Distance / Altitude -> SI base: meters
+    distance: {
+      m: 1.0,
+      meter: 1.0,
+      meters: 1.0,
+      ft: 0.3048,
+      foot: 0.3048,
+      feet: 0.3048,
+      km: 1000.0,
+      mi: 1609.344,
+      mile: 1609.344,
+      miles: 1609.344,
+      NM: 1852.0,
+      nmi: 1852.0
+    },
+    // Frequency -> SI base: Hz (1/s)
+    frequency: {
+      'Hz': 1.0,
+      '1/s': 1.0,
+      '/s': 1.0,
+      'cycles/min': 1.0 / 60.0,
+      '1/min': 1.0 / 60.0,
+      '/min': 1.0 / 60.0,
+      'cycles/hr': 1.0 / 3600.0,
+      '1/hr': 1.0 / 3600.0,
+      '/hr': 1.0 / 3600.0
+    },
+    // Rate -> SI base: flights / second
+    rate: {
+      'flights/s': 1.0,
+      '/s': 1.0,
+      'flights/min': 1.0 / 60.0,
+      '/min': 1.0 / 60.0,
+      'flights/hr': 1.0 / 3600.0,
+      '/hr': 1.0 / 3600.0,
+      'flights/day': 1.0 / 86400.0,
+      '/day': 1.0 / 86400.0
+    },
+    // Volume -> SI base: m^3
+    volume: {
+      'm3': 1.0,
+      'm^3': 1.0,
+      'km3': 1e9,
+      'km^3': 1e9,
+      'ft3': Math.pow(0.3048, 3),
+      'ft^3': Math.pow(0.3048, 3),
+      'NM3': Math.pow(1852.0, 3),
+      'NM^3': Math.pow(1852.0, 3),
+      'mi3': Math.pow(1609.344, 3),
+      'mi^3': Math.pow(1609.344, 3)
+    },
+    // Area -> SI base: m^2
+    area: {
+      'm2': 1.0,
+      'm^2': 1.0,
+      'ft2': Math.pow(0.3048, 2),
+      'ft^2': Math.pow(0.3048, 2),
+      'cm2': 1e-4,
+      'cm^2': 1e-4,
+      'in2': Math.pow(0.0254, 2),
+      'in^2': Math.pow(0.0254, 2)
+    }
+  };
+
+  /**
+   * Flexible input string parser supporting arithmetic expressions and typed units
+   * Examples: "2.5 min", "60 mph", "250 ft", "8.4e9", "2 / 360"
+   */
+  function parseFlexibleNumber(str, category, defaultUnit) {
+    if (str === null || str === undefined) return { valid: false };
+    str = String(str).trim();
+    if (!str) return { valid: false };
+
+    // Check for arithmetic division (e.g., "2 / 360")
+    if (str.includes('/') && !str.includes('flights/') && !str.includes('km/') && !str.includes('m/') && !str.includes('ft/')) {
+      const parts = str.split('/');
+      if (parts.length === 2) {
+        const num = parseFloat(parts[0]);
+        const den = parseFloat(parts[1]);
+        if (!isNaN(num) && !isNaN(den) && den !== 0) {
+          return { valid: true, value: num / den, unit: defaultUnit || '' };
+        }
+      }
+    }
+
+    // Try extracting trailing unit string
+    const match = str.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*([a-zA-Z0-9_\^\/]*)$/);
+    if (!match) {
+      const parsedFloat = parseFloat(str);
+      if (!isNaN(parsedFloat) && isFinite(parsedFloat)) {
+        return { valid: true, value: parsedFloat, unit: defaultUnit || '' };
+      }
+      return { valid: false };
+    }
+
+    const numVal = parseFloat(match[1]);
+    const unitPart = match[2].trim();
+
+    if (isNaN(numVal) || !isFinite(numVal)) return { valid: false };
+
+    if (!unitPart) {
+      return { valid: true, value: numVal, unit: defaultUnit || '' };
+    }
+
+    // Lookup unit in dictionary if category specified
+    if (category && Units[category]) {
+      const unitMap = Units[category];
+      if (unitMap[unitPart] !== undefined) {
+        return { valid: true, value: numVal, unit: unitPart };
+      }
+      // Try case insensitive
+      const lower = unitPart.toLowerCase();
+      for (const [k, v] of Object.entries(unitMap)) {
+        if (k.toLowerCase() === lower) {
+          return { valid: true, value: numVal, unit: k };
+        }
+      }
+    }
+
+    return { valid: true, value: numVal, unit: unitPart || defaultUnit || '' };
+  }
+
+  function convertToSi(value, unit, category) {
+    if (!category || !Units[category] || !unit || Units[category][unit] === undefined) {
+      return value;
+    }
+    return value * Units[category][unit];
+  }
+
+  function convertFromSi(siValue, unit, category) {
+    if (!category || !Units[category] || !unit || Units[category][unit] === undefined) {
+      return siValue;
+    }
+    return siValue / Units[category][unit];
+  }
+
+  // --- ARITHMETIC-GEOMETRIC MEAN FOR COMPLETE ELLIPTIC INTEGRALS ---
+  /**
+   * Computes K(k) and E(k) via the Arithmetic-Geometric Mean (AGM).
+   * Exact to double-precision machine precision in 4-6 iterations.
+   */
+  function agmElliptic(k) {
+    k = Math.abs(k);
+    if (k === 0) {
+      return { K: Math.PI / 2.0, E: Math.PI / 2.0 };
+    }
+    if (k >= 1.0) {
+      // Clamped limit at k=1: E(1) = 1, K(1) diverges (handled via regularized formula)
+      return { K: Infinity, E: 1.0 };
+    }
+
+    let a = 1.0;
+    let b = Math.sqrt(1.0 - k * k);
+    let c = k;
+    let sumC = 0.5 * c * c;
+    let power = 1.0;
+
+    for (let i = 0; i < 24; i++) {
+      const aNext = (a + b) / 2.0;
+      const bNext = Math.sqrt(a * b);
+      c = (a - b) / 2.0;
+      sumC += power * c * c;
+      power *= 2.0;
+      a = aNext;
+      b = bNext;
+      if (Math.abs(c) < 1e-15) break;
+    }
+
+    const K = (Math.PI / 2.0) / a;
+    const E = K * (1.0 - sumC);
+    return { K, E };
+  }
+
+  // --- DEFAULT STATE (README BASELINE SCENARIO) ---
+  function getDefaultState() {
+    return {
+      universal: {
+        tn: 120.0, // 2 min (seconds)
+        tn_unit: 'min',
+        ta: 3600.0, // 60 min (seconds)
+        ta_unit: 'min',
+        ndfr: 500.0, // flights/yr
+        tb: 360.0, // 6 min (seconds)
+        tb_unit: 'min',
+        rb: 100.0 / 3600.0, // 100 flights/hr (flights/s)
+        rb_unit: 'flights/hr',
+        vops: Math.PI * Math.pow(5000.0, 2) * (350.0 * 0.3048), // ~8.3787e9 m^3
+        vops_unit: 'm3',
+        rops: 5000.0, // 5 km
+        rops_unit: 'km',
+        hops: 350.0 * 0.3048, // 350 ft
+        hops_unit: 'ft'
+      },
+      deliveryPhases: [
+        {
+          id: 'del_1',
+          name: 'Climb in Place',
+          type: 'ascent_descent',
+          direction: 'ascent',
+          vz: 3.0, // m/s
+          vz_unit: 'm/s',
+          dz: 250.0 * 0.3048, // 250 ft = 76.2 m
+          dz_unit: 'ft',
+          duration: 25.4, // s
+          duration_unit: 's'
+        },
+        {
+          id: 'del_2',
+          name: 'Cruise with Oscillation',
+          type: 'cruise',
+          vh: 60.0 * 0.44704, // 60 mph = 26.8224 m/s
+          vh_unit: 'mph',
+          distance: (60.0 * 0.44704) * 296.5, // m
+          distance_unit: 'mi',
+          H: 100.0 * 0.3048, // 100 ft = 30.48 m
+          H_unit: 'ft',
+          F: 2.0 / 360.0, // 2 cycles in 6 min = 0.005556 Hz
+          F_unit: 'Hz',
+          cycles: (2.0 / 360.0) * 296.5,
+          duration: 296.5, // s
+          duration_unit: 's'
+        },
+        {
+          id: 'del_3',
+          name: 'Descent in Place',
+          type: 'ascent_descent',
+          direction: 'descent',
+          vz: -2.0, // m/s
+          vz_unit: 'm/s',
+          dz: 250.0 * 0.3048, // 250 ft = 76.2 m
+          dz_unit: 'ft',
+          duration: 38.1, // s
+          duration_unit: 's'
+        }
+      ],
+      dfrPhases: [
+        {
+          id: 'dfr_1',
+          name: 'Cruise & Loiter',
+          type: 'cruise',
+          vh: 35.0 * 0.44704, // 35 mph = 15.6464 m/s
+          vh_unit: 'mph',
+          distance: (35.0 * 0.44704) * 3600.0,
+          distance_unit: 'mi',
+          H: 300.0 * 0.3048, // 300 ft = 91.44 m
+          H_unit: 'ft',
+          F: 1.0 / 300.0, // 1 cycle / 5 min = 0.003333 Hz
+          F_unit: 'Hz',
+          cycles: (1.0 / 300.0) * 3600.0,
+          duration: 3600.0, // s
+          duration_unit: 'min'
+        }
+      ],
+      axMatrix: {} // keyed by `${del_idx}_${dfr_idx}` -> area in m^2
+    };
+  }
+
+  // Active Global State
+  let state = getDefaultState();
+
+  // --- PRESETS DEFINITIONS ---
+  const Presets = {
+    readme: getDefaultState,
+    urban_high: () => {
+      const s = getDefaultState();
+      s.universal.rb = 500.0 / 3600.0;
+      s.universal.tn = 300.0;
+      return s;
+    },
+    zero_notice: () => {
+      const s = getDefaultState();
+      s.universal.tn = 0.0;
+      return s;
+    },
+    full_mitigation: () => {
+      const s = getDefaultState();
+      s.universal.tn = 360.0; // TN >= TB
+      return s;
+    },
+    multiphase_dfr: () => {
+      const s = getDefaultState();
+      s.dfrPhases = [
+        {
+          id: 'dfr_1',
+          name: 'DFR Rapid Climb',
+          type: 'ascent_descent',
+          direction: 'ascent',
+          vz: 5.0,
+          vz_unit: 'm/s',
+          dz: 400.0 * 0.3048,
+          dz_unit: 'ft',
+          duration: (400.0 * 0.3048) / 5.0,
+          duration_unit: 's'
+        },
+        {
+          id: 'dfr_2',
+          name: 'DFR High-Speed Transit',
+          type: 'cruise',
+          vh: 45.0 * 0.44704,
+          vh_unit: 'mph',
+          distance: (45.0 * 0.44704) * 3000.0,
+          distance_unit: 'mi',
+          H: 200.0 * 0.3048,
+          H_unit: 'ft',
+          F: 1.0 / 300.0,
+          F_unit: 'Hz',
+          cycles: 10,
+          duration: 3000.0,
+          duration_unit: 'min'
+        },
+        {
+          id: 'dfr_3',
+          name: 'DFR Descent & Landing',
+          type: 'ascent_descent',
+          direction: 'descent',
+          vz: -3.0,
+          vz_unit: 'm/s',
+          dz: 400.0 * 0.3048,
+          dz_unit: 'ft',
+          duration: (400.0 * 0.3048) / 3.0,
+          duration_unit: 's'
+        }
+      ];
+      s.universal.ta = s.dfrPhases.reduce((acc, p) => acc + p.duration, 0);
+      return s;
+    }
+  };
+
+  // --- CORE SAFETY MODEL CALCULATION ENGINE ---
+  function computeModel(s) {
+    const TN = s.universal.tn;
+    const TA = s.dfrPhases.reduce((sum, p) => sum + p.duration, 0);
+    const TB = s.deliveryPhases.reduce((sum, p) => sum + p.duration, 0);
+    const Vops = s.universal.vops;
+    const RB = s.universal.rb;
+    const Ndfr = s.universal.ndfr;
+
+    // 1. Traffic Densities & Strategic Mitigation
+    const lambdaAll = (Vops > 0 && TB > 0) ? (RB * TB) / Vops : 0;
+
+    let fStrategic = 1.0;
+    if (TN < TB) {
+      if (TA > 0 && TB > 0) {
+        fStrategic = 1.0 - Math.pow(TB - TN, 2) / (2.0 * TA * TB);
+      } else {
+        fStrategic = 0.0;
+      }
+    } else {
+      fStrategic = 1.0;
+    }
+    fStrategic = Math.max(0.0, Math.min(1.0, fStrategic));
+
+    const lambdaUnmitigated = lambdaAll * (1.0 - fStrategic);
+    const airborneDeliveryCount = RB * TB;
+
+    // 2. Interaction Regimes Matrix Evaluation
+    const regimes = [];
+    let totalSweptVolumeDfr = 0.0;
+    let weightedRelativeSpeed = 0.0;
+    let totalRelativeDistance = 0.0;
+
+    s.deliveryPhases.forEach((dp, i) => {
+      const wb = TB > 0 ? dp.duration / TB : 0;
+
+      s.dfrPhases.forEach((ap, j) => {
+        const wa = TA > 0 ? ap.duration / TA : 0;
+        const wij = wb * wa;
+
+        let vrel = 0.0;
+        let regimeType = '';
+
+        if (dp.type === 'cruise' && ap.type === 'cruise') {
+          regimeType = 'Both Cruise';
+          const VA = ap.vh;
+          const VB = dp.vh;
+          const FA = ap.F || 0;
+          const HA = ap.H || 0;
+          const FB = dp.F || 0;
+          const HB = dp.H || 0;
+
+          if (VA <= 0 && VB <= 0) {
+            vrel = 0.0;
+          } else if (Math.abs(VA - VB) < 1e-6) {
+            // Equal speeds V_A = V_B = V
+            const V = VA;
+            const oscTerm = (FA * FA * HA * HA + FB * FB * HB * HB);
+            if (oscTerm <= 1e-12) {
+              vrel = (4.0 / Math.PI) * V;
+            } else {
+              const logArg = (8.0 * V) / (Math.SQRT2 * Math.PI * Math.sqrt(oscTerm));
+              const Kreg = logArg > 1.0 ? Math.log(logArg) : 1.0;
+              vrel = (4.0 / Math.PI) * V + ((Math.PI * oscTerm) / (2.0 * V)) * Kreg;
+            }
+          } else {
+            const k = (2.0 * Math.sqrt(VA * VB)) / (VA + VB);
+            const { K, E } = agmElliptic(k);
+            const oscFactor = (Math.PI * Math.PI * (FA * FA * HA * HA + FB * FB * HB * HB)) / (4.0 * Math.pow(VA + VB, 2));
+            vrel = (2.0 / Math.PI) * (VA + VB) * (E + oscFactor * (isFinite(K) ? K : 0));
+          }
+        } else if (dp.type === 'ascent_descent' && ap.type === 'cruise') {
+          regimeType = 'Delivery Climb/Descend + DFR Cruise';
+          const VX = Math.abs(dp.vz);
+          const VY = ap.vh;
+          const FY = ap.F || 0;
+          const HY = ap.H || 0;
+          const v0 = Math.sqrt(VX * VX + VY * VY);
+          if (v0 > 0) {
+            vrel = v0 + (Math.PI * Math.PI * FY * FY * HY * HY * VY * VY) / (4.0 * Math.pow(v0, 3));
+          } else {
+            vrel = 0;
+          }
+        } else if (dp.type === 'cruise' && ap.type === 'ascent_descent') {
+          regimeType = 'Delivery Cruise + DFR Climb/Descend';
+          const VX = Math.abs(ap.vz);
+          const VY = dp.vh;
+          const FY = dp.F || 0;
+          const HY = dp.H || 0;
+          const v0 = Math.sqrt(VX * VX + VY * VY);
+          if (v0 > 0) {
+            vrel = v0 + (Math.PI * Math.PI * FY * FY * HY * HY * VY * VY) / (4.0 * Math.pow(v0, 3));
+          } else {
+            vrel = 0;
+          }
+        } else {
+          // Both ascent/descent in place
+          regimeType = 'Both Climb/Descend';
+          vrel = Math.abs(ap.vz - dp.vz);
+        }
+
+        // Relative distance over entire DFR flight encounter
+        const Drel_ij = vrel * TA;
+
+        // Combined Area Ax (override or default 1.0 m^2)
+        const key = `${i}_${j}`;
+        const Ax_ij = s.axMatrix[key] !== undefined ? s.axMatrix[key] : 1.0;
+
+        const sweptVolume_ij = Drel_ij * Ax_ij;
+        const collPerFlight_ij = wij * lambdaUnmitigated * sweptVolume_ij;
+
+        totalSweptVolumeDfr += wij * sweptVolume_ij;
+        weightedRelativeSpeed += wij * vrel;
+        totalRelativeDistance += wij * Drel_ij;
+
+        regimes.push({
+          delIdx: i,
+          dfrIdx: j,
+          delPhase: dp,
+          dfrPhase: ap,
+          regimeType,
+          weight: wij,
+          vrel,
+          Drel: Drel_ij,
+          Ax: Ax_ij,
+          sweptVolume: sweptVolume_ij,
+          collPerFlight: collPerFlight_ij
+        });
+      });
+    });
+
+    // 3. Overall Collision Risk
+    const expectedCollisionsPerDfrFlight = lambdaUnmitigated * totalSweptVolumeDfr;
+    const expectedCollisionsAnnual = Ndfr * expectedCollisionsPerDfrFlight;
+    const collisionIntervalYears = expectedCollisionsAnnual > 0 ? 1.0 / expectedCollisionsAnnual : Infinity;
+    const collisionsPerMillionDfr = expectedCollisionsPerDfrFlight * 1e6;
+    const effectiveAx = totalRelativeDistance > 0 ? totalSweptVolumeDfr / totalRelativeDistance : 1.0;
+
+    return {
+      TN,
+      TA,
+      TB,
+      Vops,
+      RB,
+      Ndfr,
+      airborneDeliveryCount,
+      lambdaAll,
+      fStrategic,
+      lambdaUnmitigated,
+      regimes,
+      totalSweptVolumeDfr,
+      weightedRelativeSpeed,
+      totalRelativeDistance,
+      effectiveAx,
+      expectedCollisionsPerDfrFlight,
+      expectedCollisionsAnnual,
+      collisionIntervalYears,
+      collisionsPerMillionDfr
+    };
+  }
+
+  // --- URL SERIALIZATION & DESERIALIZATION ---
+  function serializeStateToQuery(s) {
+    const params = new URLSearchParams();
+    params.set('tn', s.universal.tn + 's');
+    params.set('ta', s.universal.ta + 's');
+    params.set('tb', s.universal.tb + 's');
+    params.set('ndfr', s.universal.ndfr);
+    params.set('rb', (s.universal.rb * 3600.0).toFixed(4) + '/hr');
+    params.set('vops', s.universal.vops.toExponential(4));
+
+    // Compact phase encoding
+    // del_phases: type,vz_or_vh,dz_or_H,duration,F
+    const delEnc = s.deliveryPhases.map(p => {
+      if (p.type === 'ascent_descent') {
+        return `v:${p.direction}:${p.vz.toFixed(3)}:${p.dz.toFixed(2)}:${p.duration.toFixed(2)}`;
+      } else {
+        return `c:${p.vh.toFixed(3)}:${p.H.toFixed(2)}:${(p.F || 0).toFixed(6)}:${p.duration.toFixed(2)}`;
+      }
+    }).join(';');
+    params.set('del_phases', delEnc);
+
+    const dfrEnc = s.dfrPhases.map(p => {
+      if (p.type === 'ascent_descent') {
+        return `v:${p.direction}:${p.vz.toFixed(3)}:${p.dz.toFixed(2)}:${p.duration.toFixed(2)}`;
+      } else {
+        return `c:${p.vh.toFixed(3)}:${p.H.toFixed(2)}:${(p.F || 0).toFixed(6)}:${p.duration.toFixed(2)}`;
+      }
+    }).join(';');
+    params.set('dfr_phases', dfrEnc);
+
+    // Ax matrix entries if non-default
+    const axEntries = [];
+    for (const [k, v] of Object.entries(s.axMatrix)) {
+      if (Math.abs(v - 1.0) > 1e-4) {
+        axEntries.push(`${k}=${v.toFixed(3)}`);
+      }
+    }
+    if (axEntries.length > 0) {
+      params.set('ax', axEntries.join(','));
+    }
+
+    return params.toString();
+  }
+
+  function deserializeQueryToState(queryString) {
+    if (!queryString) return null;
+    queryString = queryString.trim();
+    if (queryString.startsWith('?') || queryString.startsWith('#')) {
+      queryString = queryString.substring(1);
+    }
+    if (queryString.includes('?')) {
+      queryString = queryString.split('?')[1];
+    }
+
+    const params = new URLSearchParams(queryString);
+    if (!params.has('tn') && !params.has('rb') && !params.has('del_phases') && !params.has('vops')) {
+      return null;
+    }
+
+    const newState = getDefaultState();
+
+    if (params.has('tn')) {
+      const p = parseFlexibleNumber(params.get('tn'), 'time', 's');
+      if (p.valid) newState.universal.tn = convertToSi(p.value, p.unit, 'time');
+    }
+    if (params.has('ta')) {
+      const p = parseFlexibleNumber(params.get('ta'), 'time', 's');
+      if (p.valid) newState.universal.ta = convertToSi(p.value, p.unit, 'time');
+    }
+    if (params.has('tb')) {
+      const p = parseFlexibleNumber(params.get('tb'), 'time', 's');
+      if (p.valid) newState.universal.tb = convertToSi(p.value, p.unit, 'time');
+    }
+    if (params.has('ndfr')) {
+      const p = parseFloat(params.get('ndfr'));
+      if (!isNaN(p) && p >= 0) newState.universal.ndfr = p;
+    }
+    if (params.has('rb')) {
+      const p = parseFlexibleNumber(params.get('rb'), 'rate', 'flights/hr');
+      if (p.valid) newState.universal.rb = convertToSi(p.value, p.unit, 'rate');
+    }
+    if (params.has('vops')) {
+      const p = parseFlexibleNumber(params.get('vops'), 'volume', 'm3');
+      if (p.valid) newState.universal.vops = convertToSi(p.value, p.unit, 'volume');
+    }
+
+    // Decode delivery phases
+    if (params.has('del_phases')) {
+      const raw = params.get('del_phases');
+      const parts = raw.split(';');
+      const phases = [];
+      parts.forEach((pStr, idx) => {
+        const tokens = pStr.split(':');
+        if (tokens[0] === 'v') {
+          const dir = tokens[1] === 'descent' ? 'descent' : 'ascent';
+          const vz = parseFloat(tokens[2]) || (dir === 'descent' ? -2 : 3);
+          const dz = parseFloat(tokens[3]) || 76.2;
+          const dur = parseFloat(tokens[4]) || Math.abs(dz / vz);
+          phases.push({
+            id: `del_${idx + 1}`,
+            name: dir === 'descent' ? 'Descent in Place' : 'Climb in Place',
+            type: 'ascent_descent',
+            direction: dir,
+            vz,
+            vz_unit: 'm/s',
+            dz,
+            dz_unit: 'ft',
+            duration: dur,
+            duration_unit: 's'
+          });
+        } else if (tokens[0] === 'c') {
+          const vh = parseFloat(tokens[1]) || 26.8;
+          const H = parseFloat(tokens[2]) || 30.48;
+          const F = parseFloat(tokens[3]) || 0.005556;
+          const dur = parseFloat(tokens[4]) || 296.5;
+          phases.push({
+            id: `del_${idx + 1}`,
+            name: 'Cruise with Oscillation',
+            type: 'cruise',
+            vh,
+            vh_unit: 'mph',
+            distance: vh * dur,
+            distance_unit: 'mi',
+            H,
+            H_unit: 'ft',
+            F,
+            F_unit: 'Hz',
+            cycles: F * dur,
+            duration: dur,
+            duration_unit: 's'
+          });
+        }
+      });
+      if (phases.length > 0) {
+        newState.deliveryPhases = phases;
+        newState.universal.tb = phases.reduce((a, b) => a + b.duration, 0);
+      }
+    }
+
+    // Decode DFR phases
+    if (params.has('dfr_phases')) {
+      const raw = params.get('dfr_phases');
+      const parts = raw.split(';');
+      const phases = [];
+      parts.forEach((pStr, idx) => {
+        const tokens = pStr.split(':');
+        if (tokens[0] === 'v') {
+          const dir = tokens[1] === 'descent' ? 'descent' : 'ascent';
+          const vz = parseFloat(tokens[2]) || (dir === 'descent' ? -2 : 3);
+          const dz = parseFloat(tokens[3]) || 76.2;
+          const dur = parseFloat(tokens[4]) || Math.abs(dz / vz);
+          phases.push({
+            id: `dfr_${idx + 1}`,
+            name: dir === 'descent' ? 'DFR Descent' : 'DFR Climb',
+            type: 'ascent_descent',
+            direction: dir,
+            vz,
+            vz_unit: 'm/s',
+            dz,
+            dz_unit: 'ft',
+            duration: dur,
+            duration_unit: 's'
+          });
+        } else if (tokens[0] === 'c') {
+          const vh = parseFloat(tokens[1]) || 15.64;
+          const H = parseFloat(tokens[2]) || 91.44;
+          const F = parseFloat(tokens[3]) || 0.003333;
+          const dur = parseFloat(tokens[4]) || 3600.0;
+          phases.push({
+            id: `dfr_${idx + 1}`,
+            name: 'DFR Cruise & Loiter',
+            type: 'cruise',
+            vh,
+            vh_unit: 'mph',
+            distance: vh * dur,
+            distance_unit: 'mi',
+            H,
+            H_unit: 'ft',
+            F,
+            F_unit: 'Hz',
+            cycles: F * dur,
+            duration: dur,
+            duration_unit: 'min'
+          });
+        }
+      });
+      if (phases.length > 0) {
+        newState.dfrPhases = phases;
+        newState.universal.ta = phases.reduce((a, b) => a + b.duration, 0);
+      }
+    }
+
+    // Decode Ax
+    if (params.has('ax')) {
+      const raw = params.get('ax');
+      const entries = raw.split(',');
+      entries.forEach(e => {
+        const [k, v] = e.split('=');
+        if (k && v) {
+          const val = parseFloat(v);
+          if (!isNaN(val) && val > 0) {
+            newState.axMatrix[k.trim()] = val;
+          }
+        }
+      });
+    }
+
+    return newState;
+  }
+
+  // --- INPUT CONTROLLER (3s Debounce, Blur Revert, Overdetermination Sync) ---
+  // Registry of tracked inputs for validation & debouncing
+  const InputRegistry = new Map();
+
+  function registerInput(element, options) {
+    if (!element) return;
+
+    const record = {
+      element,
+      category: options.category || null,
+      unitElement: options.unitElement || null,
+      min: options.min !== undefined ? options.min : -Infinity,
+      max: options.max !== undefined ? options.max : Infinity,
+      allowZero: options.allowZero !== undefined ? options.allowZero : true,
+      lastValidRaw: element.value,
+      lastValidSi: options.getSi ? options.getSi() : null,
+      getSi: options.getSi,
+      setSi: options.setSi,
+      syncGroup: options.syncGroup || null,
+      debounceTimer: null
+    };
+
+    InputRegistry.set(element, record);
+
+    function validateCurrent() {
+      const unit = record.unitElement ? record.unitElement.value : (options.defaultUnit || '');
+      const parsed = parseFlexibleNumber(element.value, record.category, unit);
+      if (!parsed.valid) return { valid: false, reason: 'Invalid number format' };
+
+      const siVal = convertToSi(parsed.value, parsed.unit || unit, record.category);
+      if (isNaN(siVal) || !isFinite(siVal)) return { valid: false, reason: 'Non-finite number' };
+      if (!record.allowZero && siVal === 0) return { valid: false, reason: 'Zero not allowed' };
+      if (siVal < record.min || siVal > record.max) return { valid: false, reason: 'Out of bounds' };
+
+      return { valid: true, siVal, parsedVal: parsed.value, unit: parsed.unit || unit };
+    }
+
+    function commitValid(valResult) {
+      record.lastValidRaw = element.value;
+      record.lastValidSi = valResult.siVal;
+      element.classList.remove('is-invalid');
+      element.parentElement.classList.remove('is-invalid');
+
+      if (record.unitElement && valResult.unit && record.unitElement.value !== valResult.unit) {
+        // If user typed a unit that exists in the select dropdown, update select
+        if (Array.from(record.unitElement.options).some(o => o.value === valResult.unit)) {
+          record.unitElement.value = valResult.unit;
+        }
+      }
+
+      if (record.setSi) {
+        record.setSi(valResult.siVal, valResult.unit);
+      }
+
+      // Synchronize overdetermined properties if part of a sync group
+      if (record.syncGroup) {
+        record.syncGroup(valResult.siVal);
+      }
+
+      renderAll();
+      updateUrlState();
+    }
+
+    function revertInvalid() {
+      element.parentElement.classList.remove('is-invalid');
+      element.value = record.lastValidRaw;
+      element.parentElement.classList.add('flash-revert');
+      setTimeout(() => element.parentElement.classList.remove('flash-revert'), 800);
+    }
+
+    // Input Event: Debounce 3 seconds
+    element.addEventListener('input', () => {
+      if (record.debounceTimer) clearTimeout(record.debounceTimer);
+
+      const valCheck = validateCurrent();
+      if (valCheck.valid) {
+        element.parentElement.classList.remove('is-invalid');
+      } else {
+        element.parentElement.classList.add('is-invalid');
+      }
+
+      record.debounceTimer = setTimeout(() => {
+        const check = validateCurrent();
+        if (check.valid) {
+          commitValid(check);
+        }
+        // If invalid and element is still focused: do nothing, leave text alone!
+      }, 3000);
+    });
+
+    // Blur Event: Commit if valid, else replace with last valid
+    element.addEventListener('blur', () => {
+      if (record.debounceTimer) clearTimeout(record.debounceTimer);
+
+      const check = validateCurrent();
+      if (check.valid) {
+        commitValid(check);
+      } else {
+        revertInvalid();
+      }
+    });
+
+    // Enter Key: Immediate commit
+    element.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        element.blur();
+      }
+    });
+
+    // Unit select change: convert and re-render
+    if (record.unitElement) {
+      record.unitElement.addEventListener('change', () => {
+        if (record.debounceTimer) clearTimeout(record.debounceTimer);
+        const newUnit = record.unitElement.value;
+        const currentSi = record.getSi ? record.getSi() : record.lastValidSi;
+        const converted = convertFromSi(currentSi, newUnit, record.category);
+        element.value = formatNumClean(converted);
+        record.lastValidRaw = element.value;
+        renderAll();
+        updateUrlState();
+      });
+    }
+  }
+
+  function formatNumClean(val) {
+    if (val === null || val === undefined || isNaN(val)) return '0';
+    if (Math.abs(val) >= 1e6 || (Math.abs(val) > 0 && Math.abs(val) < 1e-4)) {
+      return val.toExponential(3);
+    }
+    if (Number.isInteger(val)) return val.toString();
+    const str = val.toFixed(4);
+    return str.replace(/\.?0+$/, '');
+  }
+
+  function formatSci(val) {
+    if (val === null || val === undefined || isNaN(val)) return '0';
+    if (val === 0) return '0.0';
+    const expStr = val.toExponential(2);
+    const [coeff, exp] = expStr.split('e');
+    const expNum = parseInt(exp, 10);
+    return `${coeff} × 10<sup>${expNum}</sup>`;
+  }
+
+  // --- UI RENDERING & COMPONENT BUILDERS ---
+
+  function renderUniversalInputs() {
+    // TN
+    const tnInput = document.getElementById('input_tn');
+    const tnUnit = document.getElementById('unit_tn');
+    tnInput.value = formatNumClean(convertFromSi(state.universal.tn, tnUnit.value, 'time'));
+    registerInput(tnInput, {
+      category: 'time',
+      unitElement: tnUnit,
+      min: 0,
+      getSi: () => state.universal.tn,
+      setSi: (si) => { state.universal.tn = si; }
+    });
+
+    // TA
+    const taInput = document.getElementById('input_ta');
+    const taUnit = document.getElementById('unit_ta');
+    const currentTa = state.dfrPhases.reduce((a, b) => a + b.duration, 0);
+    state.universal.ta = currentTa;
+    taInput.value = formatNumClean(convertFromSi(currentTa, taUnit.value, 'time'));
+    registerInput(taInput, {
+      category: 'time',
+      unitElement: taUnit,
+      min: 1e-3,
+      allowZero: false,
+      getSi: () => state.universal.ta,
+      setSi: (newTa) => {
+        // Scale DFR phase durations proportionally
+        const oldTa = state.dfrPhases.reduce((a, b) => a + b.duration, 0);
+        if (oldTa > 0 && newTa > 0) {
+          const ratio = newTa / oldTa;
+          state.dfrPhases.forEach(p => {
+            p.duration *= ratio;
+            if (p.type === 'ascent_descent') {
+              p.vz = (p.direction === 'descent' ? -1 : 1) * Math.abs(p.dz / p.duration);
+            } else {
+              p.distance = p.vh * p.duration;
+              p.cycles = (p.F || 0) * p.duration;
+            }
+          });
+          state.universal.ta = newTa;
+        }
+      }
+    });
+
+    // Ndfr
+    const ndfrInput = document.getElementById('input_ndfr');
+    ndfrInput.value = formatNumClean(state.universal.ndfr);
+    registerInput(ndfrInput, {
+      min: 0,
+      getSi: () => state.universal.ndfr,
+      setSi: (val) => { state.universal.ndfr = val; }
+    });
+
+    // TB
+    const tbInput = document.getElementById('input_tb');
+    const tbUnit = document.getElementById('unit_tb');
+    const currentTb = state.deliveryPhases.reduce((a, b) => a + b.duration, 0);
+    state.universal.tb = currentTb;
+    tbInput.value = formatNumClean(convertFromSi(currentTb, tbUnit.value, 'time'));
+    registerInput(tbInput, {
+      category: 'time',
+      unitElement: tbUnit,
+      min: 1e-3,
+      allowZero: false,
+      getSi: () => state.universal.tb,
+      setSi: (newTb) => {
+        // Scale delivery phase durations proportionally
+        const oldTb = state.deliveryPhases.reduce((a, b) => a + b.duration, 0);
+        if (oldTb > 0 && newTb > 0) {
+          const ratio = newTb / oldTb;
+          state.deliveryPhases.forEach(p => {
+            p.duration *= ratio;
+            if (p.type === 'ascent_descent') {
+              p.vz = (p.direction === 'descent' ? -1 : 1) * Math.abs(p.dz / p.duration);
+            } else {
+              p.distance = p.vh * p.duration;
+              p.cycles = (p.F || 0) * p.duration;
+            }
+          });
+          state.universal.tb = newTb;
+        }
+      }
+    });
+
+    // RB
+    const rbInput = document.getElementById('input_rb');
+    const rbUnit = document.getElementById('unit_rb');
+    rbInput.value = formatNumClean(convertFromSi(state.universal.rb, rbUnit.value, 'rate'));
+    registerInput(rbInput, {
+      category: 'rate',
+      unitElement: rbUnit,
+      min: 0,
+      getSi: () => state.universal.rb,
+      setSi: (si) => { state.universal.rb = si; }
+    });
+
+    // Vops
+    const vopsInput = document.getElementById('input_vops');
+    const vopsUnit = document.getElementById('unit_vops');
+    vopsInput.value = formatNumClean(convertFromSi(state.universal.vops, vopsUnit.value, 'volume'));
+    registerInput(vopsInput, {
+      category: 'volume',
+      unitElement: vopsUnit,
+      min: 1.0,
+      allowZero: false,
+      getSi: () => state.universal.vops,
+      setSi: (si) => {
+        state.universal.vops = si;
+        // Sync geometry radius
+        const hops = state.universal.hops || (350 * 0.3048);
+        state.universal.rops = Math.sqrt(si / (Math.PI * hops));
+        document.getElementById('input_rops').value = formatNumClean(convertFromSi(state.universal.rops, document.getElementById('unit_rops').value, 'distance'));
+      }
+    });
+
+    // Geometry Helpers
+    const ropsInput = document.getElementById('input_rops');
+    const ropsUnit = document.getElementById('unit_rops');
+    const hopsInput = document.getElementById('input_hops');
+    const hopsUnit = document.getElementById('unit_hops');
+
+    registerInput(ropsInput, {
+      category: 'distance',
+      unitElement: ropsUnit,
+      min: 1.0,
+      allowZero: false,
+      getSi: () => state.universal.rops,
+      setSi: (si) => {
+        state.universal.rops = si;
+        state.universal.vops = Math.PI * Math.pow(si, 2) * state.universal.hops;
+        vopsInput.value = formatNumClean(convertFromSi(state.universal.vops, vopsUnit.value, 'volume'));
+      }
+    });
+
+    registerInput(hopsInput, {
+      category: 'distance',
+      unitElement: hopsUnit,
+      min: 1.0,
+      allowZero: false,
+      getSi: () => state.universal.hops,
+      setSi: (si) => {
+        state.universal.hops = si;
+        state.universal.vops = Math.PI * Math.pow(state.universal.rops, 2) * si;
+        vopsInput.value = formatNumClean(convertFromSi(state.universal.vops, vopsUnit.value, 'volume'));
+      }
+    });
+  }
+
+  // Render Delivery and DFR Flight Phase Lists
+  function renderPhaseCards(listElementId, phases, isDfr) {
+    const listEl = document.getElementById(listElementId);
+    listEl.innerHTML = '';
+
+    const totalDur = phases.reduce((acc, p) => acc + p.duration, 0);
+
+    phases.forEach((phase, idx) => {
+      const weight = totalDur > 0 ? (phase.duration / totalDur) * 100 : 0;
+      const card = document.createElement('div');
+      card.className = 'phase-card';
+
+      // Header
+      const header = document.createElement('div');
+      header.className = 'phase-header';
+      header.innerHTML = `
+        <div class="phase-title">
+          <span>${isDfr ? '🚨' : '📦'} Phase ${idx + 1}: ${phase.name}</span>
+          <span class="phase-badge badge-fraction">${weight.toFixed(1)}% duration (${phase.duration.toFixed(1)}s)</span>
+        </div>
+        <div class="phase-actions">
+          <select class="btn btn-sm phase-type-select" style="background: var(--bg-card-alt); color: #fff; padding: 3px 6px;">
+            <option value="ascent_descent" ${phase.type === 'ascent_descent' ? 'selected' : ''}>Ascent / Descent in Place</option>
+            <option value="cruise" ${phase.type === 'cruise' ? 'selected' : ''}>Vertically-Oscillating Cruise</option>
+          </select>
+          <button class="btn btn-sm btn-move-up" ${idx === 0 ? 'disabled' : ''} title="Move Up">↑</button>
+          <button class="btn btn-sm btn-move-down" ${idx === phases.length - 1 ? 'disabled' : ''} title="Move Down">↓</button>
+          <button class="btn btn-danger btn-sm btn-del-phase" title="Delete Phase" ${phases.length <= 1 ? 'disabled' : ''}>×</button>
+        </div>
+      `;
+
+      // Fields Container
+      const fieldsContainer = document.createElement('div');
+      fieldsContainer.className = 'phase-fields';
+
+      if (phase.type === 'ascent_descent') {
+        fieldsContainer.innerHTML = `
+          <div class="form-group">
+            <label>Direction</label>
+            <select class="btn btn-sm input-phase-dir" style="background: var(--bg-input); border: 1px solid var(--border-color); color: #fff; padding: 7px;">
+              <option value="ascent" ${phase.direction === 'ascent' ? 'selected' : ''}>Ascent (Climb ↑)</option>
+              <option value="descent" ${phase.direction === 'descent' ? 'selected' : ''}>Descent (Drop ↓)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Vertical Distance <span class="symbol">Δz</span></label>
+            <div class="input-with-unit">
+              <input type="text" class="input-phase-dz" value="${formatNumClean(convertFromSi(phase.dz, phase.dz_unit || 'ft', 'distance'))}">
+              <select class="unit-phase-dz">
+                <option value="ft" ${(phase.dz_unit || 'ft') === 'ft' ? 'selected' : ''}>ft</option>
+                <option value="m" ${(phase.dz_unit || 'ft') === 'm' ? 'selected' : ''}>m</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Vertical Speed <span class="symbol">|V<sub>z</sub>|</span></label>
+            <div class="input-with-unit">
+              <input type="text" class="input-phase-vz" value="${formatNumClean(convertFromSi(Math.abs(phase.vz), phase.vz_unit || 'm/s', 'speed'))}">
+              <select class="unit-phase-vz">
+                <option value="m/s" ${(phase.vz_unit || 'm/s') === 'm/s' ? 'selected' : ''}>m/s</option>
+                <option value="ft/s" ${(phase.vz_unit || 'm/s') === 'ft/s' ? 'selected' : ''}>ft/s</option>
+                <option value="fpm" ${(phase.vz_unit || 'm/s') === 'fpm' ? 'selected' : ''}>fpm</option>
+                <option value="mph" ${(phase.vz_unit || 'm/s') === 'mph' ? 'selected' : ''}>mph</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Duration <span class="symbol">t</span></label>
+            <div class="input-with-unit">
+              <input type="text" class="input-phase-dur" value="${formatNumClean(convertFromSi(phase.duration, phase.duration_unit || 's', 'time'))}">
+              <select class="unit-phase-dur">
+                <option value="s" ${(phase.duration_unit || 's') === 's' ? 'selected' : ''}>s</option>
+                <option value="min" ${(phase.duration_unit || 's') === 'min' ? 'selected' : ''}>min</option>
+              </select>
+            </div>
+          </div>
+        `;
+      } else {
+        // Cruise Phase
+        fieldsContainer.innerHTML = `
+          <div class="form-group">
+            <label>Horizontal Speed <span class="symbol">V<sub>h</sub></span></label>
+            <div class="input-with-unit">
+              <input type="text" class="input-phase-vh" value="${formatNumClean(convertFromSi(phase.vh, phase.vh_unit || 'mph', 'speed'))}">
+              <select class="unit-phase-vh">
+                <option value="mph" ${(phase.vh_unit || 'mph') === 'mph' ? 'selected' : ''}>mph</option>
+                <option value="m/s" ${(phase.vh_unit || 'mph') === 'm/s' ? 'selected' : ''}>m/s</option>
+                <option value="km/h" ${(phase.vh_unit || 'mph') === 'km/h' ? 'selected' : ''}>km/h</option>
+                <option value="kt" ${(phase.vh_unit || 'mph') === 'kt' ? 'selected' : ''}>kt</option>
+                <option value="ft/s" ${(phase.vh_unit || 'mph') === 'ft/s' ? 'selected' : ''}>ft/s</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Altitude Range <span class="symbol">H</span></label>
+            <div class="input-with-unit">
+              <input type="text" class="input-phase-h" value="${formatNumClean(convertFromSi(phase.H || 0, phase.H_unit || 'ft', 'distance'))}">
+              <select class="unit-phase-h">
+                <option value="ft" ${(phase.H_unit || 'ft') === 'ft' ? 'selected' : ''}>ft</option>
+                <option value="m" ${(phase.H_unit || 'ft') === 'm' ? 'selected' : ''}>m</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Oscillation Freq. <span class="symbol">F</span></label>
+            <div class="input-with-unit">
+              <input type="text" class="input-phase-f" value="${formatNumClean(convertFromSi(phase.F || 0, phase.F_unit || 'Hz', 'frequency'))}">
+              <select class="unit-phase-f">
+                <option value="Hz" ${(phase.F_unit || 'Hz') === 'Hz' ? 'selected' : ''}>Hz</option>
+                <option value="cycles/min" ${(phase.F_unit || 'Hz') === 'cycles/min' ? 'selected' : ''}>cycles/min</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Duration <span class="symbol">t</span></label>
+            <div class="input-with-unit">
+              <input type="text" class="input-phase-dur" value="${formatNumClean(convertFromSi(phase.duration, phase.duration_unit || 's', 'time'))}">
+              <select class="unit-phase-dur">
+                <option value="s" ${(phase.duration_unit || 's') === 's' ? 'selected' : ''}>s</option>
+                <option value="min" ${(phase.duration_unit || 's') === 'min' ? 'selected' : ''}>min</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }
+
+      card.appendChild(header);
+      card.appendChild(fieldsContainer);
+      listEl.appendChild(card);
+
+      // Event Listeners for Header Actions
+      header.querySelector('.phase-type-select').addEventListener('change', (e) => {
+        phase.type = e.target.value;
+        if (phase.type === 'ascent_descent') {
+          phase.name = 'Vertical Phase';
+          phase.direction = phase.direction || 'ascent';
+          phase.dz = phase.dz || (250 * 0.3048);
+          phase.vz = phase.vz || 3.0;
+          phase.duration = Math.abs(phase.dz / phase.vz);
+        } else {
+          phase.name = 'Cruise Phase';
+          phase.vh = phase.vh || (60 * 0.44704);
+          phase.H = phase.H || (100 * 0.3048);
+          phase.F = phase.F || (2.0 / 360.0);
+          phase.distance = phase.vh * phase.duration;
+        }
+        renderAll();
+        updateUrlState();
+      });
+
+      header.querySelector('.btn-move-up').addEventListener('click', () => {
+        if (idx > 0) {
+          const temp = phases[idx - 1];
+          phases[idx - 1] = phases[idx];
+          phases[idx] = temp;
+          renderAll();
+          updateUrlState();
+        }
+      });
+
+      header.querySelector('.btn-move-down').addEventListener('click', () => {
+        if (idx < phases.length - 1) {
+          const temp = phases[idx + 1];
+          phases[idx + 1] = phases[idx];
+          phases[idx] = temp;
+          renderAll();
+          updateUrlState();
+        }
+      });
+
+      header.querySelector('.btn-del-phase').addEventListener('click', () => {
+        if (phases.length > 1) {
+          phases.splice(idx, 1);
+          renderAll();
+          updateUrlState();
+        }
+      });
+
+      // Hook Phase Inputs with Overdetermination Synchronization
+      if (phase.type === 'ascent_descent') {
+        const dirSelect = fieldsContainer.querySelector('.input-phase-dir');
+        const dzInput = fieldsContainer.querySelector('.input-phase-dz');
+        const dzUnit = fieldsContainer.querySelector('.unit-phase-dz');
+        const vzInput = fieldsContainer.querySelector('.input-phase-vz');
+        const vzUnit = fieldsContainer.querySelector('.unit-phase-vz');
+        const durInput = fieldsContainer.querySelector('.input-phase-dur');
+        const durUnit = fieldsContainer.querySelector('.unit-phase-dur');
+
+        dirSelect.addEventListener('change', () => {
+          phase.direction = dirSelect.value;
+          phase.vz = (phase.direction === 'descent' ? -1 : 1) * Math.abs(phase.vz);
+          phase.name = phase.direction === 'descent' ? (isDfr ? 'DFR Descent' : 'Descent in Place') : (isDfr ? 'DFR Climb' : 'Climb in Place');
+          renderAll();
+          updateUrlState();
+        });
+
+        // Sync dz: dz changed -> updates duration = dz / |vz|
+        registerInput(dzInput, {
+          category: 'distance',
+          unitElement: dzUnit,
+          min: 0.1,
+          allowZero: false,
+          getSi: () => phase.dz,
+          setSi: (si) => {
+            phase.dz = si;
+            const absV = Math.abs(phase.vz) > 0.01 ? Math.abs(phase.vz) : 3.0;
+            phase.duration = phase.dz / absV;
+          }
+        });
+
+        // Sync vz: vz changed -> updates duration = dz / |vz|
+        registerInput(vzInput, {
+          category: 'speed',
+          unitElement: vzUnit,
+          min: 0.01,
+          allowZero: false,
+          getSi: () => Math.abs(phase.vz),
+          setSi: (si) => {
+            phase.vz = (phase.direction === 'descent' ? -1 : 1) * Math.abs(si);
+            phase.duration = phase.dz / Math.abs(phase.vz);
+          }
+        });
+
+        // Sync duration: duration changed -> updates speed |vz| = dz / duration
+        registerInput(durInput, {
+          category: 'time',
+          unitElement: durUnit,
+          min: 0.1,
+          allowZero: false,
+          getSi: () => phase.duration,
+          setSi: (si) => {
+            phase.duration = si;
+            const newAbsVz = phase.dz / phase.duration;
+            phase.vz = (phase.direction === 'descent' ? -1 : 1) * newAbsVz;
+          }
+        });
+      } else {
+        // Cruise inputs
+        const vhInput = fieldsContainer.querySelector('.input-phase-vh');
+        const vhUnit = fieldsContainer.querySelector('.unit-phase-vh');
+        const hInput = fieldsContainer.querySelector('.input-phase-h');
+        const hUnit = fieldsContainer.querySelector('.unit-phase-h');
+        const fInput = fieldsContainer.querySelector('.input-phase-f');
+        const fUnit = fieldsContainer.querySelector('.unit-phase-f');
+        const durInput = fieldsContainer.querySelector('.input-phase-dur');
+        const durUnit = fieldsContainer.querySelector('.unit-phase-dur');
+
+        // Speed changed -> update distance = vh * dur
+        registerInput(vhInput, {
+          category: 'speed',
+          unitElement: vhUnit,
+          min: 0,
+          getSi: () => phase.vh,
+          setSi: (si) => {
+            phase.vh = si;
+            phase.distance = phase.vh * phase.duration;
+          }
+        });
+
+        // Altitude Range H
+        registerInput(hInput, {
+          category: 'distance',
+          unitElement: hUnit,
+          min: 0,
+          getSi: () => phase.H || 0,
+          setSi: (si) => { phase.H = si; }
+        });
+
+        // Frequency F
+        registerInput(fInput, {
+          category: 'frequency',
+          unitElement: fUnit,
+          min: 0,
+          getSi: () => phase.F || 0,
+          setSi: (si) => {
+            phase.F = si;
+            phase.cycles = (phase.F || 0) * phase.duration;
+          }
+        });
+
+        // Duration changed -> updates distance = vh * dur, cycles = F * dur
+        registerInput(durInput, {
+          category: 'time',
+          unitElement: durUnit,
+          min: 0.1,
+          allowZero: false,
+          getSi: () => phase.duration,
+          setSi: (si) => {
+            phase.duration = si;
+            phase.distance = phase.vh * phase.duration;
+            phase.cycles = (phase.F || 0) * phase.duration;
+          }
+        });
+      }
+    });
+
+    // Update summary labels
+    if (isDfr) {
+      document.getElementById('count_dfr_phases').textContent = phases.length;
+      document.getElementById('summary_ta_dur').textContent = `${totalDur.toFixed(1)} s (${(totalDur / 60).toFixed(1)} min)`;
+    } else {
+      document.getElementById('count_del_phases').textContent = phases.length;
+      document.getElementById('summary_tb_dur').textContent = `${totalDur.toFixed(1)} s (${(totalDur / 60).toFixed(1)} min)`;
+    }
+  }
+
+  // Render SVG Altitude Diagram
+  function renderAltitudeProfile(s) {
+    const svg = document.getElementById('profileChartSvg');
+    svg.innerHTML = '';
+
+    const TB = s.deliveryPhases.reduce((acc, p) => acc + p.duration, 0);
+    const TA = s.dfrPhases.reduce((acc, p) => acc + p.duration, 0);
+
+    const W = 1000;
+    const H = 160;
+    const pad = 24;
+
+    // Delivery Profile
+    let tCurDel = 0;
+    let zCurDel = 0;
+    const delPoints = [[pad, H - pad]];
+
+    s.deliveryPhases.forEach(p => {
+      const pDurFrac = TB > 0 ? p.duration / TB : 0;
+      const xStart = pad + (tCurDel / TB) * (W / 2 - pad * 2);
+      const xEnd = pad + ((tCurDel + p.duration) / TB) * (W / 2 - pad * 2);
+
+      if (p.type === 'ascent_descent') {
+        const targetZ = p.direction === 'descent' ? 0 : p.dz;
+        const yEnd = H - pad - (targetZ / 150) * (H - pad * 2);
+        delPoints.push([xEnd, yEnd]);
+        zCurDel = targetZ;
+      } else {
+        // Cruise with oscillation ripples
+        const numOsc = Math.max(3, Math.round(p.duration * (p.F || 0.01) * 3));
+        const amp = ((p.H || 30) / 150) * 15;
+        const baseY = H - pad - (76.2 / 150) * (H - pad * 2);
+        for (let step = 1; step <= 20; step++) {
+          const frac = step / 20;
+          const x = xStart + frac * (xEnd - xStart);
+          const y = baseY + Math.sin(frac * Math.PI * 2 * numOsc) * amp;
+          delPoints.push([x, y]);
+        }
+      }
+      tCurDel += p.duration;
+    });
+
+    // DFR Profile
+    let tCurDfr = 0;
+    const dfrPoints = [[W / 2 + pad, H - pad]];
+    s.dfrPhases.forEach(p => {
+      const xStart = W / 2 + pad + (tCurDfr / TA) * (W / 2 - pad * 2);
+      const xEnd = W / 2 + pad + ((tCurDfr + p.duration) / TA) * (W / 2 - pad * 2);
+
+      if (p.type === 'ascent_descent') {
+        const targetZ = p.direction === 'descent' ? 0 : p.dz;
+        const yEnd = H - pad - (targetZ / 150) * (H - pad * 2);
+        dfrPoints.push([xEnd, yEnd]);
+      } else {
+        const baseY = H - pad - (100 / 150) * (H - pad * 2);
+        const amp = ((p.H || 50) / 150) * 18;
+        for (let step = 1; step <= 20; step++) {
+          const frac = step / 20;
+          const x = xStart + frac * (xEnd - xStart);
+          const y = baseY + Math.sin(frac * Math.PI * 2 * 4) * amp;
+          dfrPoints.push([x, y]);
+        }
+      }
+      tCurDfr += p.duration;
+    });
+
+    function makePath(pts) {
+      return pts.map((pt, i) => (i === 0 ? `M ${pt[0]} ${pt[1]}` : `L ${pt[0]} ${pt[1]}`)).join(' ');
+    }
+
+    svg.innerHTML = `
+      <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#334155" stroke-width="1.5" />
+      <line x1="${W / 2}" y1="10" x2="${W / 2}" y2="${H - 10}" stroke="#334155" stroke-dasharray="4,4" />
+      
+      <!-- Delivery Profile Path -->
+      <path d="${makePath(delPoints)}" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+      <text x="${pad}" y="18" fill="#38bdf8" font-size="11" font-weight="bold">Delivery Mission (${TB.toFixed(0)}s)</text>
+      
+      <!-- DFR Profile Path -->
+      <path d="${makePath(dfrPoints)}" fill="none" stroke="#f43f5e" stroke-width="2.5" />
+      <text x="${W / 2 + pad}" y="18" fill="#f43f5e" font-size="11" font-weight="bold">DFR Mission (${TA.toFixed(0)}s)</text>
+    `;
+  }
+
+  // Render Regime Interaction Matrix Table
+  function renderRegimesTable(model) {
+    const tbody = document.getElementById('regimesTableBody');
+    const tfoot = document.getElementById('regimesTableFoot');
+    tbody.innerHTML = '';
+
+    model.regimes.forEach(r => {
+      const tr = document.createElement('tr');
+      const key = `${r.delIdx}_${r.dfrIdx}`;
+
+      tr.innerHTML = `
+        <td><strong>Regime (${r.delIdx + 1}, ${r.dfrIdx + 1})</strong></td>
+        <td>${r.delPhase.name} <span class="helper-text">(${r.delPhase.type === 'cruise' ? `${(r.delPhase.vh / 0.44704).toFixed(0)} mph` : `${Math.abs(r.delPhase.vz).toFixed(1)} m/s`})</span></td>
+        <td>${r.dfrPhase.name} <span class="helper-text">(${r.dfrPhase.type === 'cruise' ? `${(r.dfrPhase.vh / 0.44704).toFixed(0)} mph` : `${Math.abs(r.dfrPhase.vz).toFixed(1)} m/s`})</span></td>
+        <td class="num-col">${(r.weight * 100).toFixed(2)}%</td>
+        <td class="num-col">${r.vrel.toFixed(2)} m/s <span class="helper-text">(${(r.vrel / 0.44704).toFixed(1)} mph)</span></td>
+        <td class="num-col">${(r.Drel / 1000).toFixed(2)} km</td>
+        <td class="num-col">
+          <div class="input-with-unit" style="max-width: 120px; margin-left: auto;">
+            <input type="text" class="input-regime-ax" data-key="${key}" value="${formatNumClean(r.Ax)}">
+            <select class="unit-regime-ax" data-key="${key}">
+              <option value="m2" selected>m²</option>
+              <option value="ft2">ft²</option>
+            </select>
+          </div>
+        </td>
+        <td class="num-col">${r.sweptVolume.toFixed(1)} m³</td>
+        <td class="num-col" style="color: var(--text-accent);">${formatSci(r.collPerFlight)}</td>
+      `;
+
+      tbody.appendChild(tr);
+
+      // Hook Ax input
+      const axInput = tr.querySelector('.input-regime-ax');
+      const axUnit = tr.querySelector('.unit-regime-ax');
+      registerInput(axInput, {
+        category: 'area',
+        unitElement: axUnit,
+        min: 0.01,
+        allowZero: false,
+        getSi: () => state.axMatrix[key] !== undefined ? state.axMatrix[key] : 1.0,
+        setSi: (si) => {
+          state.axMatrix[key] = si;
+        }
+      });
+    });
+
+    // Summary Footer
+    tfoot.innerHTML = `
+      <tr>
+        <td colspan="3">Overall DFR Flight Summary / Weighted Total</td>
+        <td class="num-col">100.00%</td>
+        <td class="num-col">${model.weightedRelativeSpeed.toFixed(2)} m/s</td>
+        <td class="num-col">${(model.totalRelativeDistance / 1000).toFixed(2)} km</td>
+        <td class="num-col">${model.effectiveAx.toFixed(3)} m² (eff)</td>
+        <td class="num-col">${model.totalSweptVolumeDfr.toFixed(1)} m³</td>
+        <td class="num-col" style="color: var(--text-accent); font-size: 1rem;">${formatSci(model.expectedCollisionsPerDfrFlight)}</td>
+      </tr>
+    `;
+  }
+
+  // Render Intermediate KPIs and Final Hero Results
+  function renderResults(model) {
+    // Intermediate Displays
+    document.getElementById('disp_airborne_count').textContent = model.airborneDeliveryCount.toFixed(2);
+    document.getElementById('disp_lambda_all').innerHTML = `${formatSci(model.lambdaAll)} /m³`;
+    document.getElementById('disp_f_strategic').textContent = `${(model.fStrategic * 100).toFixed(2)}%`;
+    document.getElementById('bar_f_strategic').style.width = `${(model.fStrategic * 100).toFixed(2)}%`;
+    document.getElementById('disp_lambda_unmitigated').innerHTML = `${formatSci(model.lambdaUnmitigated)} /m³`;
+
+    // Final Risk Dashboard
+    document.getElementById('res_coll_per_flight').innerHTML = formatSci(model.expectedCollisionsPerDfrFlight);
+    document.getElementById('res_coll_annual').innerHTML = formatSci(model.expectedCollisionsAnnual);
+
+    const intervalEl = document.getElementById('res_interval');
+    if (model.collisionIntervalYears === Infinity || model.expectedCollisionsAnnual === 0) {
+      intervalEl.textContent = '0 (Zero Risk)';
+      intervalEl.style.color = 'var(--accent-green)';
+    } else if (model.collisionIntervalYears >= 1.0) {
+      intervalEl.textContent = `${model.collisionIntervalYears.toFixed(0)} Years`;
+      intervalEl.style.color = model.collisionIntervalYears >= 100 ? 'var(--accent-green)' : '#facc15';
+    } else {
+      const days = model.collisionIntervalYears * 365.25;
+      intervalEl.textContent = `${days.toFixed(1)} Days`;
+      intervalEl.style.color = 'var(--accent-red)';
+    }
+
+    document.getElementById('res_coll_per_million').textContent = model.collisionsPerMillionDfr.toFixed(3);
+  }
+
+  // Top-level complete re-render
+  function renderAll() {
+    renderUniversalInputs();
+    renderPhaseCards('deliveryPhasesList', state.deliveryPhases, false);
+    renderPhaseCards('dfrPhasesList', state.dfrPhases, true);
+
+    const model = computeModel(state);
+    renderAltitudeProfile(state);
+    renderRegimesTable(model);
+    renderResults(model);
+  }
+
+  function updateUrlState() {
+    const query = serializeStateToQuery(state);
+    document.getElementById('urlImportInput').value = `${window.location.origin}${window.location.pathname}?${query}`;
+    if (window.history && window.history.replaceState) {
+      try {
+        window.history.replaceState(null, '', `?${query}`);
+      } catch (e) {
+        // Fallback for file:// origin restrictions
+      }
+    }
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('statusToast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  // --- INITIALIZATION & GLOBAL HANDLERS ---
+  function init() {
+    // Check if initial GET parameters exist in URL
+    const search = window.location.search;
+    if (search) {
+      const fromUrl = deserializeQueryToState(search);
+      if (fromUrl) {
+        state = fromUrl;
+      }
+    }
+
+    // Geometry calculator toggle
+    const toggleGeom = document.getElementById('toggleGeomCalc');
+    const geomPanel = document.getElementById('geomCalcPanel');
+    toggleGeom.addEventListener('click', () => {
+      const isHidden = geomPanel.style.display === 'none';
+      geomPanel.style.display = isHidden ? 'block' : 'none';
+      toggleGeom.textContent = isHidden ? '📐 Cylinder Geometry Calculator (Radius & Ceiling) ▲' : '📐 Cylinder Geometry Calculator (Radius & Ceiling) ▼';
+    });
+
+    // Add Phase Buttons
+    document.getElementById('btnAddDeliveryPhase').addEventListener('click', () => {
+      const newIdx = state.deliveryPhases.length + 1;
+      state.deliveryPhases.push({
+        id: `del_${Date.now()}`,
+        name: `Delivery Phase ${newIdx}`,
+        type: 'cruise',
+        vh: 26.82,
+        vh_unit: 'mph',
+        distance: 26.82 * 60,
+        distance_unit: 'mi',
+        H: 30.48,
+        H_unit: 'ft',
+        F: 0.0055,
+        F_unit: 'Hz',
+        cycles: 1,
+        duration: 60.0,
+        duration_unit: 's'
+      });
+      renderAll();
+      updateUrlState();
+    });
+
+    document.getElementById('btnAddDfrPhase').addEventListener('click', () => {
+      const newIdx = state.dfrPhases.length + 1;
+      state.dfrPhases.push({
+        id: `dfr_${Date.now()}`,
+        name: `DFR Phase ${newIdx}`,
+        type: 'ascent_descent',
+        direction: 'ascent',
+        vz: 3.0,
+        vz_unit: 'm/s',
+        dz: 76.2,
+        dz_unit: 'ft',
+        duration: 25.4,
+        duration_unit: 's'
+      });
+      renderAll();
+      updateUrlState();
+    });
+
+    // Bulk Ax Apply
+    document.getElementById('btnApplyBulkAx').addEventListener('click', () => {
+      const raw = document.getElementById('bulkAxInput').value;
+      const unit = document.getElementById('bulkAxUnit').value;
+      const parsed = parseFlexibleNumber(raw, 'area', unit);
+      if (parsed.valid) {
+        const siVal = convertToSi(parsed.value, parsed.unit || unit, 'area');
+        state.deliveryPhases.forEach((_, i) => {
+          state.dfrPhases.forEach((_, j) => {
+            state.axMatrix[`${i}_${j}`] = siVal;
+          });
+        });
+        renderAll();
+        updateUrlState();
+        showToast(`Set all cross-sectional areas to ${parsed.value} ${parsed.unit || unit}`);
+      }
+    });
+
+    // Preset Selector
+    document.getElementById('scenarioPreset').addEventListener('change', (e) => {
+      const presetFn = Presets[e.target.value];
+      if (presetFn) {
+        state = presetFn();
+        renderAll();
+        updateUrlState();
+        showToast(`Loaded preset scenario: ${e.target.options[e.target.selectedIndex].text}`);
+      }
+    });
+
+    // Reset Defaults
+    document.getElementById('btnResetDefault').addEventListener('click', () => {
+      state = getDefaultState();
+      document.getElementById('scenarioPreset').value = 'readme';
+      renderAll();
+      updateUrlState();
+      showToast('Reset to default scenario');
+    });
+
+    // Copy URL
+    document.getElementById('btnCopyUrl').addEventListener('click', () => {
+      const query = serializeStateToQuery(state);
+      const fullUrl = `${window.location.origin}${window.location.pathname}?${query}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullUrl).then(() => {
+          showToast('Shareable URL copied to clipboard!');
+        }).catch(() => {
+          prompt('Copy this URL:', fullUrl);
+        });
+      } else {
+        prompt('Copy this URL:', fullUrl);
+      }
+    });
+
+    // Apply URL / Params Input
+    document.getElementById('btnApplyUrl').addEventListener('click', () => {
+      const inputStr = document.getElementById('urlImportInput').value;
+      const loadedState = deserializeQueryToState(inputStr);
+      if (loadedState) {
+        state = loadedState;
+        renderAll();
+        updateUrlState();
+        showToast('Successfully applied parameters from input!');
+      } else {
+        alert('Could not parse valid parameters from the provided text. Ensure it contains query keys such as tn, rb, vops, or del_phases.');
+      }
+    });
+
+    // Initial render
+    renderAll();
+    updateUrlState();
+  }
+
+  // Run on DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+</body>
+</html>
