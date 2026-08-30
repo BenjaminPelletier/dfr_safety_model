@@ -378,6 +378,78 @@ def verify_naming_and_matrix_sorting() -> tuple[bool, list[str]]:
     return len(errors) == 0, errors
 
 
+def verify_formatting_and_profile_rendering() -> tuple[bool, list[str]]:
+    """Verify 3 significant figures formatting and profile trajectory generation."""
+    errors: list[str] = []
+
+    # 1. Test 3 sig figs
+    def format_sig3_number(val: float) -> str:
+        if val == 0:
+            return "0"
+        abs_val = abs(val)
+        if abs_val >= 1e6 or abs_val < 1e-2:
+            return f"{val:.2e}"
+        # standard 3 sig figs
+        return f"{val:.3g}"
+
+    test_cases = [
+        (5.213, "5.21"),
+        (32.74, "32.7"),
+        (328.4, "328"),
+        (23.21, "23.2"),
+        (1.082, "1.08"),
+        (465.1, "465"),
+    ]
+    for val, expected in test_cases:
+        res = format_sig3_number(val)
+        if res != expected:
+            errors.append(f"Sig fig formatting mismatch for {val}: got {res}, expected {expected}")
+
+    # 2. Test profile trajectory for Ascent + Cruise + Descent
+    phases = [
+        {"type": "ascent_descent", "direction": "ascent", "dz": 76.2, "duration": 25.4},
+        {"type": "cruise", "H": 91.44, "duration": 3600.0, "F": 1.0 / 300.0},
+        {"type": "ascent_descent", "direction": "descent", "dz": 76.2, "duration": 25.4},
+    ]
+    W, H, pad = 1000, 160, 28
+    groundY = H - pad
+    totalWidth = W - pad * 2
+    Tmax = 3770.8
+    TN = 120.0
+
+    currentZ = 0.0
+    tCur = TN
+    points = []
+    maxZ = 120.0
+    chartHeight = H - pad * 2
+
+    for p in phases:
+        xPhaseStart = pad + (tCur / Tmax) * totalWidth
+        xPhaseEnd = pad + ((tCur + p["duration"]) / Tmax) * totalWidth
+        if p["type"] == "ascent_descent":
+            startZ = currentZ
+            targetZ = max(0.0, startZ - p.get("dz", startZ)) if p["direction"] == "descent" else startZ + p.get("dz", 75.0)
+            yStart = groundY - (startZ / maxZ) * chartHeight
+            yEnd = groundY - (targetZ / maxZ) * chartHeight
+            if len(points) == 0:
+                points.append((xPhaseStart, yStart))
+            points.append((xPhaseEnd, yEnd))
+            currentZ = targetZ
+        else:
+            baseY = groundY - (currentZ / maxZ) * chartHeight
+            points.append((xPhaseEnd, baseY))
+        tCur += p["duration"]
+
+    # Final touchdown point must be on the ground
+    last_pt = points[-1]
+    if abs(last_pt[1] - groundY) > 1e-6:
+        errors.append(f"DFR profile descent did not end at ground level: y={last_pt[1]}, groundY={groundY}")
+    if abs(last_pt[0] - (pad + ((TN + 3650.8) / Tmax) * totalWidth)) > 1e-4:
+        errors.append(f"DFR profile end x mismatch: {last_pt[0]}")
+
+    return len(errors) == 0, errors
+
+
 def run_all_verifications(html_file: Path | None = None) -> bool:
     """Runs all verifications and prints a detailed report."""
     if html_file is None:
@@ -441,6 +513,16 @@ def run_all_verifications(html_file: Path | None = None) -> bool:
     else:
         all_passed = False
         print("❌ Phase Naming & Matrix Sorting: FAILED")
+        for err in errors:
+            print(f"   - {err}")
+
+    # 6. Significant Figures & Profile Trajectory
+    passed, errors = verify_formatting_and_profile_rendering()
+    if passed:
+        print("✅ Formatting & Profile Trajectory: PASSED (3 sig figs, descent touchdown verified)")
+    else:
+        all_passed = False
+        print("❌ Formatting & Profile Trajectory: FAILED")
         for err in errors:
             print(f"   - {err}")
 

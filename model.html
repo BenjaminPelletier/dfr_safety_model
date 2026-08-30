@@ -388,6 +388,26 @@
       gap: 4px;
     }
 
+    .btn-toggle-lock {
+      background: var(--bg-card-alt);
+      color: #94a3b8;
+      border: 1px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-toggle-lock.btn-locked {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.5);
+      font-weight: 700;
+    }
+
     .phase-fields {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -973,13 +993,13 @@
 
       <div class="hero-stat">
         <div class="hero-stat-label">Expected Annual Collisions</div>
-        <div class="hero-stat-value" id="res_coll_annual" style="color: var(--accent-green);">1.28 × 10⁻³</div>
+        <div class="hero-stat-value" id="res_coll_annual">1.28 × 10⁻³</div>
         <div class="hero-stat-desc">𝔼[N<sub>coll, annual</sub>] = R<sub>A, annual</sub> · 𝔼[N<sub>coll, DFR</sub>]</div>
       </div>
 
       <div class="hero-stat">
         <div class="hero-stat-label">Expected Collision Interval</div>
-        <div class="hero-stat-value" id="res_interval" style="color: #facc15;">781 Years</div>
+        <div class="hero-stat-value" id="res_interval">781 Years</div>
         <div class="hero-stat-desc">Mean expected time between encounters</div>
       </div>
 
@@ -1111,9 +1131,20 @@
       const expNum = parseInt(exp, 10);
       return `${coeff} × 10<sup>${expNum}</sup>`;
     }
-    if (absVal >= 100) return val.toFixed(1);
-    if (absVal >= 10) return val.toFixed(2);
-    return val.toFixed(3);
+    return Number(val.toPrecision(3)).toString();
+  }
+
+  function formatSig3Number(val) {
+    if (val === null || val === undefined || isNaN(val)) return '0';
+    if (val === 0) return '0';
+    const absVal = Math.abs(val);
+    if (absVal >= 1e6 || absVal < 1e-2) {
+      const expStr = val.toExponential(2);
+      const [coeff, exp] = expStr.split('e');
+      const expNum = parseInt(exp, 10);
+      return `${coeff} × 10<sup>${expNum}</sup>`;
+    }
+    return Number(val.toPrecision(3)).toString();
   }
 
   function formatCleanNumber(val) {
@@ -1694,19 +1725,21 @@
         weightedRelativeSpeed += wij * vrel;
         totalRelativeDistance += wij * Drel_ij;
 
-        regimes.push({
-          delIdx: i,
-          dfrIdx: j,
-          delPhase: dp,
-          dfrPhase: ap,
-          regimeType,
-          weight: wij,
-          vrel,
-          Drel: Drel_ij,
-          Ax: Ax_ij,
-          sweptVolume: sweptVolume_ij,
-          collPerFlight: collPerFlight_ij
-        });
+        if (wij > 1e-12) {
+          regimes.push({
+            delIdx: i,
+            dfrIdx: j,
+            delPhase: dp,
+            dfrPhase: ap,
+            regimeType,
+            weight: wij,
+            vrel,
+            Drel: Drel_ij,
+            Ax: Ax_ij,
+            sweptVolume: sweptVolume_ij,
+            collPerFlight: collPerFlight_ij
+          });
+        }
       });
     });
 
@@ -1803,17 +1836,15 @@
     const intervalEl = document.getElementById('res_interval');
     if (model.collisionIntervalYears === Infinity || model.expectedCollisionsAnnual === 0) {
       intervalEl.textContent = '0 (Zero Risk)';
-      intervalEl.style.color = 'var(--accent-green)';
     } else if (model.collisionIntervalYears >= 1.0) {
-      intervalEl.textContent = `${Math.round(model.collisionIntervalYears)} Years`;
-      intervalEl.style.color = model.collisionIntervalYears >= 100 ? 'var(--accent-green)' : '#facc15';
+      intervalEl.innerHTML = `${formatSig3Number(model.collisionIntervalYears)} Years`;
     } else {
       const days = model.collisionIntervalYears * 365.25;
-      intervalEl.textContent = `${days.toFixed(1)} Days`;
-      intervalEl.style.color = 'var(--accent-red)';
+      intervalEl.innerHTML = `${formatSig3Number(days)} Days`;
     }
+    intervalEl.style.color = 'var(--accent-blue)';
 
-    document.getElementById('res_coll_per_million').textContent = (model.collisionsPerMillionDfr).toFixed(2);
+    document.getElementById('res_coll_per_million').innerHTML = formatSig3Number(model.collisionsPerMillionDfr);
 
     // Update Regimes Table Body & Foot
     renderRegimesTable(model);
@@ -1840,6 +1871,14 @@
       return tr.dataset.regimeKey === `${regimes[idx].delIdx}_${regimes[idx].dfrIdx}`;
     });
 
+    const maxColl = regimes.reduce((max, r) => Math.max(max, r.collPerFlight || 0), 0);
+    function getCollColor(val) {
+      if (maxColl <= 0 || val <= 0) return 'hsl(210, 90%, 65%)'; // Blue at 0
+      const u = Math.min(1, Math.max(0, val / maxColl));
+      const hue = Math.round(210 * (1 - u)); // 210 (blue) to 0 (red)
+      return `hsl(${hue}, 90%, 65%)`;
+    }
+
     if (isStructureSame) {
       regimes.forEach((r, idx) => {
         const tr = currentRows[idx];
@@ -1863,7 +1902,9 @@
         }
 
         tr.cells[7].textContent = `${Math.round(r.sweptVolume).toLocaleString()} m³`;
-        tr.cells[8].textContent = formatSig3(r.collPerFlight);
+        tr.cells[8].innerHTML = formatSig3(r.collPerFlight);
+        tr.cells[8].style.color = getCollColor(r.collPerFlight);
+        tr.cells[8].style.fontWeight = '600';
       });
     } else {
       tbody.innerHTML = '';
@@ -1895,7 +1936,7 @@
             </div>
           </td>
           <td class="num-col">${Math.round(r.sweptVolume).toLocaleString()} m³</td>
-          <td class="num-col" style="color: var(--text-accent); font-weight: 600;">${formatSig3(r.collPerFlight)}</td>
+          <td class="num-col" style="color: ${getCollColor(r.collPerFlight)}; font-weight: 600;">${formatSig3(r.collPerFlight)}</td>
         `;
 
         tbody.appendChild(tr);
@@ -1905,7 +1946,7 @@
         bindInputControl(axInput, {
           category: 'area',
           unitElement: axUnit,
-          min: 0.001,
+          min: 0.0,
           getSi: () => state.axMatrix[key] !== undefined ? state.axMatrix[key] : 1.0,
           setSi: (si) => { state.axMatrix[key] = si; }
         });
@@ -1931,30 +1972,37 @@
 
     const TB = s.deliveryPhases.reduce((acc, p) => acc + p.duration, 0);
     const TA = s.dfrPhases.reduce((acc, p) => acc + p.duration, 0);
-    const Tmax = Math.max(TA, TB, 1e-3);
+    const TN = s.universal.tn || 0;
+    const Tmax = Math.max(TB, TN + TA, 1e-3);
 
     const W = 1000;
     const H = 160;
-    const pad = 24;
+    const pad = 28;
+    const totalWidth = W - pad * 2;
 
-    function buildPoints(phases, flightDuration, TmaxRef, xStart0, xMaxEnd) {
+    let maxZ = 120;
+    [...s.deliveryPhases, ...s.dfrPhases].forEach(p => {
+      if (p.dz) maxZ = Math.max(maxZ, p.dz * 1.3);
+      if (p.H) maxZ = Math.max(maxZ, p.H * 1.3);
+    });
+
+    function buildPoints(phases, flightDuration, tOffset) {
       if (!phases || phases.length === 0 || flightDuration <= 0) return [];
       const groundY = H - pad;
-      const maxZ = 150;
       const chartHeight = H - pad * 2;
-      const totalWidth = xMaxEnd - xStart0;
 
-      let currentZ = 0;
-      let tCur = 0;
+      const firstIsClimb = phases[0].type === 'ascent_descent' && phases[0].direction === 'ascent';
+      let currentZ = firstIsClimb ? 0 : 75;
+      let tCur = tOffset;
       const points = [];
 
       phases.forEach(p => {
-        const xPhaseStart = xStart0 + (tCur / TmaxRef) * totalWidth;
-        const xPhaseEnd = xStart0 + ((tCur + p.duration) / TmaxRef) * totalWidth;
+        const xPhaseStart = pad + (tCur / Tmax) * totalWidth;
+        const xPhaseEnd = pad + ((tCur + p.duration) / Tmax) * totalWidth;
 
         if (p.type === 'ascent_descent') {
           const startZ = currentZ;
-          const targetZ = p.direction === 'descent' ? 0 : (p.dz || 0);
+          const targetZ = p.direction === 'descent' ? Math.max(0, startZ - (p.dz || startZ)) : (startZ + (p.dz || 75));
           const yStart = groundY - (startZ / maxZ) * chartHeight;
           const yEnd = groundY - (targetZ / maxZ) * chartHeight;
 
@@ -1964,8 +2012,9 @@
           points.push([xPhaseEnd, yEnd]);
           currentZ = targetZ;
         } else {
+          if (currentZ <= 0) currentZ = 75;
           const baseY = groundY - (currentZ / maxZ) * chartHeight;
-          const amp = Math.min(25, Math.max(5, ((p.H || 30) / maxZ) * chartHeight * 0.25));
+          const amp = Math.min(25, Math.max(6, ((p.H || 30) / maxZ) * chartHeight * 0.25));
           const cycles = p.cycles || (p.duration * (p.F || 0.0033));
           const numOsc = Math.max(1, Math.min(30, Math.round(cycles)));
           const steps = Math.max(20, numOsc * 8);
@@ -1984,20 +2033,31 @@
       return points;
     }
 
-    const delPoints = buildPoints(s.deliveryPhases, TB, Tmax, pad, W - pad);
-    const dfrPoints = buildPoints(s.dfrPhases, TA, Tmax, pad, W - pad);
+    const delPoints = buildPoints(s.deliveryPhases, TB, 0);
+    const dfrPoints = buildPoints(s.dfrPhases, TA, TN);
 
     function makePath(pts) {
       if (!pts || pts.length === 0) return '';
       return pts.map((pt, i) => (i === 0 ? `M ${pt[0]} ${pt[1]}` : `L ${pt[0]} ${pt[1]}`)).join(' ');
     }
 
+    const dfrStartX = pad + (TN / Tmax) * totalWidth;
+
     svg.innerHTML = `
       <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#334155" stroke-width="1.5" />
-      ${delPoints.length > 0 ? `<path d="${makePath(delPoints)}" fill="none" stroke="#38bdf8" stroke-width="2.5" />` : ''}
-      ${dfrPoints.length > 0 ? `<path d="${makePath(dfrPoints)}" fill="none" stroke="#f43f5e" stroke-width="2.5" opacity="0.9" />` : ''}
-      <text x="${pad}" y="18" fill="#38bdf8" font-size="11" font-weight="bold">📦 Delivery Mission (${(TB / 60).toFixed(1)} minutes)</text>
-      <text x="${pad + 240}" y="18" fill="#f43f5e" font-size="11" font-weight="bold">🚨 DFR Mission (${(TA / 60).toFixed(1)} minutes)</text>
+      ${TN > 0 ? `<line x1="${dfrStartX}" y1="26" x2="${dfrStartX}" y2="${H - pad}" stroke="#f43f5e" stroke-width="1" stroke-dasharray="3,3" opacity="0.6" />` : ''}
+      ${delPoints.length > 0 ? `<path d="${makePath(delPoints)}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+      ${dfrPoints.length > 0 ? `<path d="${makePath(dfrPoints)}" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />` : ''}
+      ${delPoints.length > 0 ? `
+        <circle cx="${delPoints[0][0]}" cy="${delPoints[0][1]}" r="3.5" fill="#38bdf8" />
+        <circle cx="${delPoints[delPoints.length - 1][0]}" cy="${delPoints[delPoints.length - 1][1]}" r="3.5" fill="#38bdf8" />
+      ` : ''}
+      ${dfrPoints.length > 0 ? `
+        <circle cx="${dfrPoints[0][0]}" cy="${dfrPoints[0][1]}" r="3.5" fill="#f43f5e" />
+        <circle cx="${dfrPoints[dfrPoints.length - 1][0]}" cy="${dfrPoints[dfrPoints.length - 1][1]}" r="3.5" fill="#f43f5e" />
+      ` : ''}
+      <text x="${pad}" y="18" fill="#38bdf8" font-size="11" font-weight="bold">📦 Last Delivery Mission (${(TB / 60).toFixed(1)} minutes)</text>
+      <text x="${pad + 260}" y="18" fill="#f43f5e" font-size="11" font-weight="bold">🚨 DFR Mission (${(TA / 60).toFixed(1)} minutes)</text>
     `;
   }
 
@@ -2120,18 +2180,36 @@
       min: 1e-3,
       getSi: () => state.universal.ta,
       setSi: (newTa) => {
-        const oldTa = state.dfrPhases.reduce((a, b) => a + b.duration, 0);
-        if (oldTa > 0 && newTa > 0) {
-          const ratio = newTa / oldTa;
-          state.dfrPhases.forEach(p => {
-            p.duration *= ratio;
-            if (p.type === 'ascent_descent') {
-              p.vz = (p.direction === 'descent' ? -1 : 1) * Math.abs(p.dz / p.duration);
-            } else {
-              p.distance = p.vh * p.duration;
-              p.cycles = (p.F || 0) * p.duration;
-            }
-          });
+        const phases = state.dfrPhases;
+        const lockedSum = phases.filter(p => p.locked).reduce((a, b) => a + b.duration, 0);
+        const unlockedPhases = phases.filter(p => !p.locked);
+        const oldUnlockedSum = unlockedPhases.reduce((a, b) => a + b.duration, 0);
+        const newUnlockedSum = newTa - lockedSum;
+
+        if (newUnlockedSum > 0) {
+          if (oldUnlockedSum > 0) {
+            const ratio = newUnlockedSum / oldUnlockedSum;
+            unlockedPhases.forEach(p => {
+              p.duration *= ratio;
+              if (p.type === 'ascent_descent') {
+                p.vz = (p.direction === 'descent' ? -1 : 1) * Math.abs(p.dz / p.duration);
+              } else {
+                p.distance = p.vh * p.duration;
+                p.cycles = (p.F || 0) * p.duration;
+              }
+            });
+          } else if (unlockedPhases.length > 0) {
+            const eachDur = newUnlockedSum / unlockedPhases.length;
+            unlockedPhases.forEach(p => {
+              p.duration = eachDur;
+              if (p.type === 'ascent_descent') {
+                p.vz = (p.direction === 'descent' ? -1 : 1) * Math.abs(p.dz / p.duration);
+              } else {
+                p.distance = p.vh * p.duration;
+                p.cycles = (p.F || 0) * p.duration;
+              }
+            });
+          }
           state.universal.ta = newTa;
           renderPhaseLists();
         }
@@ -2158,18 +2236,36 @@
       min: 1e-3,
       getSi: () => state.universal.tb,
       setSi: (newTb) => {
-        const oldTb = state.deliveryPhases.reduce((a, b) => a + b.duration, 0);
-        if (oldTb > 0 && newTb > 0) {
-          const ratio = newTb / oldTb;
-          state.deliveryPhases.forEach(p => {
-            p.duration *= ratio;
-            if (p.type === 'ascent_descent') {
-              p.vz = (p.direction === 'descent' ? -1 : 1) * Math.abs(p.dz / p.duration);
-            } else {
-              p.distance = p.vh * p.duration;
-              p.cycles = (p.F || 0) * p.duration;
-            }
-          });
+        const phases = state.deliveryPhases;
+        const lockedSum = phases.filter(p => p.locked).reduce((a, b) => a + b.duration, 0);
+        const unlockedPhases = phases.filter(p => !p.locked);
+        const oldUnlockedSum = unlockedPhases.reduce((a, b) => a + b.duration, 0);
+        const newUnlockedSum = newTb - lockedSum;
+
+        if (newUnlockedSum > 0) {
+          if (oldUnlockedSum > 0) {
+            const ratio = newUnlockedSum / oldUnlockedSum;
+            unlockedPhases.forEach(p => {
+              p.duration *= ratio;
+              if (p.type === 'ascent_descent') {
+                p.vz = (p.direction === 'descent' ? -1 : 1) * Math.abs(p.dz / p.duration);
+              } else {
+                p.distance = p.vh * p.duration;
+                p.cycles = (p.F || 0) * p.duration;
+              }
+            });
+          } else if (unlockedPhases.length > 0) {
+            const eachDur = newUnlockedSum / unlockedPhases.length;
+            unlockedPhases.forEach(p => {
+              p.duration = eachDur;
+              if (p.type === 'ascent_descent') {
+                p.vz = (p.direction === 'descent' ? -1 : 1) * Math.abs(p.dz / p.duration);
+              } else {
+                p.distance = p.vh * p.duration;
+                p.cycles = (p.F || 0) * p.duration;
+              }
+            });
+          }
           state.universal.tb = newTb;
           renderPhaseLists();
         }
@@ -2289,6 +2385,9 @@
           <span class="phase-badge badge-fraction">${weight.toFixed(1)}% duration (${phase.duration.toFixed(1)}s)</span>
         </div>
         <div class="phase-actions">
+          <button class="btn btn-sm btn-toggle-lock ${phase.locked ? 'btn-locked' : ''}" title="${phase.locked ? 'Phase duration locked (click to unlock)' : 'Phase duration unlocked (click to lock)'}">
+            ${phase.locked ? '🔒 Locked' : '🔓 Unlocked'}
+          </button>
           <select class="btn btn-sm phase-type-select" style="background: var(--bg-card-alt); color: #fff; padding: 3px 6px;">
             <option value="ascent_descent" ${phase.type === 'ascent_descent' ? 'selected' : ''}>Ascent / Descent in Place</option>
             <option value="cruise" ${phase.type === 'cruise' ? 'selected' : ''}>Vertically-Oscillating Cruise</option>
@@ -2395,6 +2494,20 @@
       card.appendChild(fieldsContainer);
       listEl.appendChild(card);
 
+      header.querySelector('.btn-toggle-lock').addEventListener('click', () => {
+        if (!phase.locked) {
+          const unlockedCount = phases.filter(p => !p.locked).length;
+          if (unlockedCount <= 1) {
+            showToast('At least one flight phase must remain unlocked.');
+            return;
+          }
+          phase.locked = true;
+        } else {
+          phase.locked = false;
+        }
+        renderPhaseLists();
+      });
+
       header.querySelector('.phase-type-select').addEventListener('change', (e) => {
         phase.type = e.target.value;
         if (phase.type === 'ascent_descent') {
@@ -2438,6 +2551,9 @@
       header.querySelector('.btn-del-phase').addEventListener('click', () => {
         if (phases.length > 1) {
           phases.splice(idx, 1);
+          if (!phases.some(p => !p.locked)) {
+            phases[0].locked = false;
+          }
           if (isDfr) {
             state.universal.ta = state.dfrPhases.reduce((a, b) => a + b.duration, 0);
           } else {
@@ -2749,7 +2865,7 @@
         const [k, v] = e.split('=');
         if (k && v) {
           const val = parseFloat(v);
-          if (!isNaN(val) && val > 0) newState.axMatrix[k.trim()] = val;
+          if (!isNaN(val) && val >= 0) newState.axMatrix[k.trim()] = val;
         }
       });
     }
@@ -2841,15 +2957,17 @@
       const raw = document.getElementById('bulkAxInput').value;
       const unit = document.getElementById('bulkAxUnit').value;
       const parsed = parseFlexibleNumber(raw, 'area', unit);
-      if (parsed.valid) {
+      if (parsed.valid && !isNaN(parsed.value) && parsed.value >= 0) {
         const siVal = convertToSi(parsed.value, parsed.unit || unit, 'area');
-        state.deliveryPhases.forEach((_, i) => {
-          state.dfrPhases.forEach((_, j) => {
-            state.axMatrix[`${i}_${j}`] = siVal;
+        if (siVal >= 0) {
+          state.deliveryPhases.forEach((_, i) => {
+            state.dfrPhases.forEach((_, j) => {
+              state.axMatrix[`${i}_${j}`] = siVal;
+            });
           });
-        });
-        updateOutputsOnly();
-        showToast(`Set all A_x to ${parsed.value} ${parsed.unit || unit}`);
+          updateOutputsOnly();
+          showToast(`Set all A_x to ${parsed.value} ${parsed.unit || unit}`);
+        }
       }
     });
 
