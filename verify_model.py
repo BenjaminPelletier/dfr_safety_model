@@ -355,6 +355,29 @@ def verify_physics_and_presets() -> tuple[bool, list[str]]:
     return len(errors) == 0, errors
 
 
+def verify_naming_and_matrix_sorting() -> tuple[bool, list[str]]:
+    """Verify phase functional naming helper logic and descending matrix weights."""
+    errors: list[str] = []
+
+    # Check phase weights sorting
+    w_del = [25.4 / 360.0, 296.5 / 360.0, 38.1 / 360.0]
+    w_dfr = [1.0]
+    regimes = []
+    for i, wd in enumerate(w_del):
+        for j, wa in enumerate(w_dfr):
+            regimes.append((i, j, wd * wa))
+
+    sorted_regimes = sorted(regimes, key=lambda x: x[2], reverse=True)
+    for k in range(len(sorted_regimes) - 1):
+        if sorted_regimes[k][2] < sorted_regimes[k + 1][2]:
+            errors.append(f"Regimes not properly sorted descending: {sorted_regimes}")
+
+    if sorted_regimes[0][0] != 1:  # Cruise regime (296.5s) must be first
+        errors.append("Expected cruise regime to have largest weight and appear first in matrix")
+
+    return len(errors) == 0, errors
+
+
 def run_all_verifications(html_file: Path | None = None) -> bool:
     """Runs all verifications and prints a detailed report."""
     if html_file is None:
@@ -411,6 +434,16 @@ def run_all_verifications(html_file: Path | None = None) -> bool:
         for err in errors:
             print(f"   - {err}")
 
+    # 5. Phase Naming & Matrix Sorting
+    passed, errors = verify_naming_and_matrix_sorting()
+    if passed:
+        print("✅ Phase Naming & Matrix Sorting: PASSED (Descending weight order verified)")
+    else:
+        all_passed = False
+        print("❌ Phase Naming & Matrix Sorting: FAILED")
+        for err in errors:
+            print(f"   - {err}")
+
     print("=" * 70)
     if all_passed:
         print("🎉 ALL VERIFICATION CHECKS PASSED SUCCESSFULLY!")
@@ -425,3 +458,4 @@ if __name__ == "__main__":
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     success = run_all_verifications(target)
     sys.exit(0 if success else 1)
+

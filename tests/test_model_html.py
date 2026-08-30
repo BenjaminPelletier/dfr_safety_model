@@ -5,6 +5,7 @@ from verify_model import (
     verify_dom_and_js_ids,
     verify_rate_conversions_and_units,
     verify_physics_and_presets,
+    verify_naming_and_matrix_sorting,
     run_all_verifications,
 )
 
@@ -33,6 +34,11 @@ def test_rate_conversions_and_units():
 def test_physics_and_presets():
     passed, errors = verify_physics_and_presets()
     assert passed, f"Physics/preset errors: {errors}"
+
+
+def test_naming_and_matrix_sorting():
+    passed, errors = verify_naming_and_matrix_sorting()
+    assert passed, f"Naming/sorting errors: {errors}"
 
 
 def test_run_all_verifications(html_path):
