@@ -69,10 +69,10 @@ flowchart
   end
 
   CollisionRatePerDFRFlight{{"Collision rate per DFR flight: $$\mathbb{E}[N_{\text{collisions,DFR flight}}]$$"}}
-  DFRAnnualFlightQuantity{{"Number of DFR flights per year: $$N_{\text{annual DFR flights}}$$"}}
+  DFRAnnualFlightQuantity{{"Rate of DFR flights: $$R_A$$"}}
 
   subgraph AnnualRiskFormula ["Annual risk formula"]
-    E13["$$\mathbb{E}[N_{\text{collisions,annual}}] = \mathbb{E}[N_{\text{collisions,DFR flight}}] N_{\text{annual DFR flights}}$$"]
+    E13["$$\mathbb{E}[N_{\text{collisions,annual}}] = \mathbb{E}[N_{\text{collisions,DFR flight}}] R_{A,\text{annual}}$$"]
   end
 
   AnnualRisk{{"Annual risk: $$\mathbb{E}[N_{\text{collisions,annual}}]$$"}}
@@ -115,8 +115,8 @@ flowchart
       <td>Duration of a DFR flight (e.g., 60 minutes)</td>
     </tr>
     <tr>
-      <td><i>N</i><sub>annual DFR flights</sub></td>
-      <td>Number of DFR flights per year (e.g., 500 flights/year)</td>
+      <td><i>R</i><sub>A</sub></td>
+      <td>Rate at which DFR flights operate (e.g., 500 flights/year, 1.37 flights/day)</td>
     </tr>
     <tr>
       <td rowspan="3">Delivery operations</td>
