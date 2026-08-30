@@ -1363,18 +1363,15 @@
 
     const lambdaAll = (Vops > 0 && TB > 0) ? (RB * TB) / Vops : 0;
 
-    let fStrategic = 1.0;
-    if (TN >= TB) {
-      fStrategic = 1.0;
-    } else if (TN >= 0) {
-      fStrategic = (TA > 0 && TB > 0) ? 1.0 - Math.pow(TB - TN, 2) / (2.0 * TA * TB) : 0.0;
-    } else {
-      // With negative notice time (TN < 0), notice is given |TN| after DFR launch.
-      // There is zero mitigation for the first |TN| of the DFR flight.
-      // Total overlap area = TB * (-TN) + 0.5 * TB^2 = 0.5 * TB * (TB - 2*TN).
-      // f_strategic = 1 - (TB - 2*TN) / (2*TA).
-      fStrategic = (TA > 0 && TB > 0) ? 1.0 - (TB - 2.0 * TN) / (2.0 * TA) : 0.0;
+    // Piecewise antiderivative of delivery mitigation rate h(u) = min(TB, max(0, u))
+    function H_func(u, tbVal) {
+      if (u <= 0.0) return 0.0;
+      if (u < tbVal) return 0.5 * u * u;
+      return tbVal * u - 0.5 * tbVal * tbVal;
     }
+
+    const numMitigated = H_func(TA + TN, TB) - H_func(TN, TB);
+    let fStrategic = (TA > 0 && TB > 0) ? numMitigated / (TA * TB) : 0.0;
     fStrategic = Math.max(0.0, Math.min(1.0, fStrategic));
 
     const lambdaUnmitigated = lambdaAll * (1.0 - fStrategic);
@@ -1399,14 +1396,7 @@
       delEnds.push(cumB);
     });
 
-    let Wtotal = 0.0;
-    if (TN >= TB) {
-      Wtotal = 0.0;
-    } else if (TN >= 0) {
-      Wtotal = 0.5 * Math.pow(TB - TN, 2);
-    } else {
-      Wtotal = 0.5 * TB * (TB - 2.0 * TN);
-    }
+    const Wtotal = (TA > 0 && TB > 0) ? (TA * TB) * (1.0 - fStrategic) : 0.0;
 
     function F_overlap(x) {
       return x > 0 ? 0.5 * x * x : 0.0;
@@ -1601,10 +1591,16 @@
     if (formulaEl) {
       if (model.TN >= model.TB) {
         formulaEl.innerHTML = 'f<sub>strategic</sub> = 1 (T<sub>N</sub> ≥ T<sub>B</sub>)';
-      } else if (model.TN >= 0) {
+      } else if (model.TN >= 0 && model.TA + model.TN >= model.TB) {
         formulaEl.innerHTML = 'f<sub>strategic</sub> = 1 - (T<sub>B</sub>-T<sub>N</sub>)² / (2 T<sub>A</sub> T<sub>B</sub>)';
-      } else {
+      } else if (model.TN < 0 && model.TA + model.TN >= model.TB) {
         formulaEl.innerHTML = 'f<sub>strategic</sub> = 1 - (T<sub>B</sub>-2T<sub>N</sub>) / (2 T<sub>A</sub>)';
+      } else if (model.TA + model.TN > 0 && model.TN <= 0) {
+        formulaEl.innerHTML = 'f<sub>strategic</sub> = (T<sub>A</sub>+T<sub>N</sub>)² / (2 T<sub>A</sub> T<sub>B</sub>)';
+      } else if (model.TA + model.TN <= 0) {
+        formulaEl.innerHTML = 'f<sub>strategic</sub> = 0 (No Notice During Flight)';
+      } else {
+        formulaEl.innerHTML = 'f<sub>strategic</sub> = [H(T<sub>A</sub>+T<sub>N</sub>) - H(T<sub>N</sub>)] / (T<sub>A</sub> T<sub>B</sub>)';
       }
     }
     document.getElementById('disp_lambda_unmitigated').innerHTML = `${formatSig3(model.lambdaUnmitigated)} /m³`;

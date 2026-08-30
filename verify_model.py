@@ -150,22 +150,29 @@ def relative_speed_ascent_cruise(vx: float, vy: float, fy: float, hy: float) -> 
     return v0 + (math.pi * math.pi * fy * fy * hy * hy * vy * vy) / (4.0 * math.pow(v0, 3))
 
 
+def h_antiderivative(u: float, tb: float) -> float:
+    """Piecewise antiderivative of delivery mitigation rate h(s) = min(tb, max(0, s))."""
+    if u <= 0.0:
+        return 0.0
+    if u < tb:
+        return 0.5 * u * u
+    return tb * u - 0.5 * tb * tb
+
+
 def compute_strategic_mitigation(tn: float, ta: float, tb: float) -> float:
-    """Strategic mitigation fraction f_strategic under advance notice."""
-    if tn >= tb:
-        return 1.0
+    """Strategic mitigation fraction f_strategic under advance or delayed notice."""
     if ta <= 0 or tb <= 0:
         return 0.0
-    if tn >= 0:
-        val = 1.0 - math.pow(tb - tn, 2) / (2.0 * ta * tb)
-    else:
-        val = 1.0 - (tb - 2.0 * tn) / (2.0 * ta)
+    if tn >= tb:
+        return 1.0
+    val = (h_antiderivative(ta + tn, tb) - h_antiderivative(tn, tb)) / (ta * tb)
     return max(0.0, min(1.0, val))
 
 
 def compute_phase_weights(dfr_durations: list[float], del_durations: list[float], tn: float) -> list[list[float]]:
     """Calculates geometric timeline overlap interaction weights w_ij."""
     tb = sum(del_durations)
+    ta = sum(dfr_durations)
     if tn >= tb:
         return [[0.0] * len(dfr_durations) for _ in range(len(del_durations))]
 
@@ -185,10 +192,8 @@ def compute_phase_weights(dfr_durations: list[float], del_durations: list[float]
         cum_b += d
         del_ends.append(cum_b)
 
-    if tn >= 0:
-        w_total = 0.5 * (tb - tn) ** 2
-    else:
-        w_total = 0.5 * tb * (tb - 2.0 * tn)
+    f_strat = compute_strategic_mitigation(tn, ta, tb)
+    w_total = (ta * tb) * (1.0 - f_strat)
 
     def f_overlap(x: float) -> float:
         return 0.5 * max(0.0, x) ** 2

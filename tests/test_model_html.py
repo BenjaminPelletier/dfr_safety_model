@@ -55,7 +55,7 @@ def test_negative_notice_time():
     tb = 360.0
     tn = -60.0  # Notice given 60s after DFR launch
 
-    # f_strategic = 1 - (TB - 2*TN) / (2*TA) = 1 - (360 - 2*(-60)) / (2 * 1800) = 1 - 480 / 3600 = 13/15
+    # When TA + TN >= TB: f_strategic = 1 - (TB - 2*TN) / (2*TA) = 1 - (360 - 2*(-60)) / (2 * 1800) = 1 - 480 / 3600 = 13/15
     f_strat = compute_strategic_mitigation(tn, ta, tb)
     assert abs(f_strat - (1.0 - 480.0 / 3600.0)) < 1e-9
 
@@ -75,6 +75,20 @@ def test_negative_notice_time():
     expected_proportions = [d / tb for d in del_phases]
     for p, exp in zip(del_proportions, expected_proportions):
         assert abs(p - exp) < 1e-9
+
+    # Sachs v2 case: TA = 900s (15 min), TB = 578.4s (9.64 min)
+    sachs_ta = 900.0
+    sachs_tb = 578.4
+    # TN = -11 min (-660s): notice at 11 min, leaving 4 min of clearing before DFR end
+    # Partial clearance: (TA + TN)^2 / (2 * TA * TB) = (240)^2 / (2 * 900 * 578.4) = ~5.53%
+    f_sachs_neg11 = compute_strategic_mitigation(-660.0, sachs_ta, sachs_tb)
+    expected_sachs_neg11 = (240.0 ** 2) / (2.0 * sachs_ta * sachs_tb)
+    assert abs(f_sachs_neg11 - expected_sachs_neg11) < 1e-9
+    assert 0.055 < f_sachs_neg11 < 0.056
+
+    # TN = -15 min (-900s): notice given at end of DFR flight -> 0% mitigation
+    f_sachs_neg15 = compute_strategic_mitigation(-900.0, sachs_ta, sachs_tb)
+    assert abs(f_sachs_neg15 - 0.0) < 1e-9
 
 
 def test_run_all_verifications(html_path):

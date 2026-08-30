@@ -298,7 +298,15 @@ With a negative notice time ($T_N < 0$), notice is given $|T_N|$ after the DFR f
 
 To account for this operational rule, the model computes the fraction of delivery encounters strategically mitigated, $f_{\text{strategic}}$, by comparing the total delivery flight time overlapping with the DFR flight against the uninterrupted baseline (continuous delivery operations without a ground stop):
 
+$$f_{\text{strategic}} = \frac{H(T_A + T_N) - H(T_N)}{T_A T_B}$$
+
+where $H(u) = \int_0^u \min(T_B, \max(0, s)) \, ds = \begin{cases} 0, & u \le 0 \\ \frac{1}{2} u^2, & 0 < u < T_B \\ T_B u - \frac{1}{2} T_B^2, & u \ge T_B \end{cases}$.
+
+When all airborne delivery flights clear before the DFR mission ends ($T_A + T_N \ge T_B$), this evaluates directly to:
+
 $$f_{\text{strategic}} = \begin{cases} 1 - \dfrac{T_B - 2 T_N}{2 T_A}, & T_N < 0 \\ 1 - \dfrac{(T_B - T_N)^2}{2 T_A T_B}, & 0 \le T_N < T_B \\ 1, & T_N \ge T_B \end{cases}$$
+
+If the DFR flight completes before pre-notice delivery traffic fully clears ($T_N \le 0$ and $0 < T_A + T_N < T_B$), partial mitigation during the remaining flight window evaluates to $f_{\text{strategic}} = \frac{(T_A + T_N)^2}{2 T_A T_B}$.
 
 The unmitigated delivery drone density encountered by the DFR flight is then:
 

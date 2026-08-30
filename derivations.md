@@ -220,23 +220,25 @@ $$\mathbb{E}[\text{Overlap Time with Notice}] = \int_{-T_B}^{-T_N} R_B (t_s + T_
 All airborne delivery flights have landed prior to $t = 0$, so:
 $$\mathbb{E}[\text{Overlap Time with Notice}] = 0 \quad (\text{for } T_N \ge T_B)$$
 
-**Case 3: Delayed notice ($T_N < 0$, notice given $|T_N|$ after DFR launch):**
-Flights launched in $t_s \in [-T_B, 0]$ overlap with $[0, T_A]$ for duration $(t_s + T_B)$. Flights launched in $t_s \in [0, -T_N]$ originate during the DFR flight prior to notice and overlap for their full duration $T_B$.
-$$\mathbb{E}[\text{Overlap Time with Notice}] = \int_{-T_B}^0 R_B (t_s + T_B) \, dt_s + \int_0^{-T_N} R_B T_B \, dt_s = \frac{1}{2} R_B T_B^2 + R_B T_B (-T_N) = \frac{1}{2} R_B T_B (T_B - 2 T_N)$$
+#### Universal formulation across all parameters ($T_N, T_A, T_B$):
+At DFR mission elapsed time $t \in [0, T_A]$, the reduction in active delivery airborne density compared to baseline is $\Delta N(t) = R_B \min(T_B, \max(0, t + T_N))$.
+Integrating over the DFR mission $t \in [0, T_A]$:
+$$\int_0^{T_A} \min(T_B, \max(0, t + T_N)) \, dt = H(T_A + T_N) - H(T_N)$$
+where $H(u) = \int_0^u \min(T_B, \max(0, s)) \, ds$ is the piecewise antiderivative:
+$$H(u) = \begin{cases} 0, & u \le 0 \\ \frac{1}{2} u^2, & 0 < u < T_B \\ T_B u - \frac{1}{2} T_B^2, & u \ge T_B \end{cases}$$
 
-#### Comparison against unmitigated baseline:
-In the baseline scenario without strategic deconfliction (no ground stop, continuous delivery operations throughout the DFR flight), the expected number of delivery aircraft airborne at any instant is $R_B T_B$. The expected total delivery flight time during $[0, T_A]$ is:
+Dividing by the baseline overlap $R_B T_A T_B$, the strategic mitigation fraction is universally:
+$$f_{\text{strategic}} = \frac{H(T_A + T_N) - H(T_N)}{T_A T_B}$$
 
-$$\mathbb{E}[\text{Overlap Time Baseline}] = \int_0^{T_A} (R_B T_B) \, dt = R_B T_A T_B$$
-
-#### Fraction of encounters strategically mitigated ($f_{\text{strategic}}$):
-The fraction of encounters that remain unmitigated is the ratio of overlapping flight hours:
-
-$$1 - f_{\text{strategic}} = \frac{\mathbb{E}[\text{Overlap Time with Notice}]}{\mathbb{E}[\text{Overlap Time Baseline}]}$$
-
-Solving for the strategically mitigated fraction $f_{\text{strategic}}$:
-
-$$f_{\text{strategic}} = \begin{cases} 1 - \dfrac{T_B - 2 T_N}{2 T_A}, & T_N < 0 \\ 1 - \dfrac{(T_B - T_N)^2}{2 T_A T_B}, & 0 \le T_N < T_B \\ 1, & T_N \ge T_B \end{cases}$$
+This closed form resolves into distinct operational regimes:
+1. **Complete separation ($T_N \ge T_B$):** $f_{\text{strategic}} = 1$
+2. **Advance notice with complete post-launch clearance ($0 \le T_N < T_B$, $T_A + T_N \ge T_B$):**
+   $$f_{\text{strategic}} = 1 - \frac{(T_B - T_N)^2}{2 T_A T_B}$$
+3. **Delayed notice with complete clearance before mission end ($T_N < 0$, $T_A + T_N \ge T_B$):**
+   $$f_{\text{strategic}} = 1 - \frac{T_B - 2 T_N}{2 T_A}$$
+4. **Delayed notice with partial clearance before mission end ($T_N \le 0$, $0 < T_A + T_N < T_B$):**
+   $$f_{\text{strategic}} = \frac{(T_A + T_N)^2}{2 T_A T_B}$$
+5. **No notice given during mission ($T_A + T_N \le 0$):** $f_{\text{strategic}} = 0$
 
 ---
 
