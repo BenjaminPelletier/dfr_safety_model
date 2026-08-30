@@ -40,7 +40,7 @@
       color: var(--text-main);
       font-family: var(--font-sans);
       line-height: 1.5;
-      padding: 24px;
+      padding: 24px 24px 40px 24px;
       min-height: 100vh;
     }
 
@@ -473,13 +473,18 @@
       color: var(--text-muted);
     }
 
-    /* Hero Risk Section */
+    /* Hero Risk Section - Sticky Footer */
     .hero-results {
-      background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+      position: sticky;
+      bottom: 14px;
+      z-index: 100;
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 2px solid #6366f1;
       border-radius: var(--radius-lg);
-      padding: 26px;
-      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.25);
+      padding: 16px 22px;
+      box-shadow: 0 -8px 25px -4px rgba(0, 0, 0, 0.65), 0 10px 25px -5px rgba(99, 102, 241, 0.35);
     }
 
     .hero-header {
@@ -487,39 +492,39 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 12px;
       border-bottom: 1px solid rgba(99, 102, 241, 0.3);
-      padding-bottom: 14px;
+      padding-bottom: 8px;
     }
 
     .hero-title {
-      font-size: 1.4rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: #fff;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
     }
 
     .hero-stat {
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(99, 102, 241, 0.4);
       border-radius: var(--radius-md);
-      padding: 20px;
+      padding: 12px 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 4px;
     }
 
     .hero-stat-label {
-      font-size: 0.85rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: #a5b4fc;
       text-transform: uppercase;
@@ -527,14 +532,14 @@
     }
 
     .hero-stat-value {
-      font-size: 2rem;
+      font-size: 1.55rem;
       font-weight: 900;
       font-family: var(--font-mono);
       color: #38bdf8;
     }
 
     .hero-stat-desc {
-      font-size: 0.85rem;
+      font-size: 0.72rem;
       color: #cbd5e1;
     }
 
@@ -809,53 +814,7 @@
     </div>
   </div>
 
-  <!-- Dynamic Flight Phases Section -->
-  <div class="grid-2col">
-    <!-- Delivery Flight Phases -->
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">📦 Delivery Flight Phases (<span id="count_del_phases">3</span>)</div>
-          <div class="card-subtitle">Total Duration: <strong id="summary_tb_dur" class="symbol">360 s (6.00 min)</strong></div>
-        </div>
-        <button class="btn btn-primary btn-sm" id="btnAddDeliveryPhase">+ Add Phase</button>
-      </div>
-
-      <div class="phases-list" id="deliveryPhasesList">
-        <!-- Rendered dynamically -->
-      </div>
-    </div>
-
-    <!-- DFR Flight Phases -->
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">🚨 DFR Flight Phases (<span id="count_dfr_phases">1</span>)</div>
-          <div class="card-subtitle">Total Duration: <strong id="summary_ta_dur" class="symbol">3600 s (60.0 min)</strong></div>
-        </div>
-        <button class="btn btn-primary btn-sm" id="btnAddDfrPhase">+ Add Phase</button>
-      </div>
-
-      <div class="phases-list" id="dfrPhasesList">
-        <!-- Rendered dynamically -->
-      </div>
-    </div>
-  </div>
-
-  <!-- Altitude Profile Visualizer -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title">📈 Mission Altitude & Flight Profile Visualizer</div>
-      <div class="card-subtitle">Trajectory progression across flight phases</div>
-    </div>
-    <div class="visualizer-container">
-      <svg id="profileChartSvg" class="chart-svg" viewBox="0 0 1000 160" preserveAspectRatio="none">
-        <!-- Rendered dynamically -->
-      </svg>
-    </div>
-  </div>
-
-  <!-- Strategic Deconfliction & Traffic Density (Intermediate Calculations) -->
+  <!-- Strategic Deconfliction & Traffic Density (Directly below Operations Cards) -->
   <div class="card">
     <div class="card-header">
       <div class="card-title">🛡️ Strategic Deconfliction & Encounter Traffic Density</div>
@@ -888,6 +847,58 @@
         <div class="kpi-label">Unmitigated Delivery Density</div>
         <div class="kpi-value" id="disp_lambda_unmitigated" style="font-size: 1.15rem; color: var(--accent-orange);">2.65 × 10⁻¹¹ /m³</div>
         <div class="kpi-sub">λ<sub>unmitigated</sub> = λ<sub>all</sub> · (1 - f<sub>strategic</sub>)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flight Profiles & Dynamic Flight Phases Section -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">📈 Flight Profiles</div>
+        <div class="card-subtitle">Trajectory progression across flight phases</div>
+      </div>
+      <button class="btn btn-sm" id="btnTogglePhaseLists">Show Phase Details ▼</button>
+    </div>
+
+    <div class="visualizer-container">
+      <svg id="profileChartSvg" class="chart-svg" viewBox="0 0 1000 160" preserveAspectRatio="none">
+        <!-- Rendered dynamically -->
+      </svg>
+    </div>
+
+    <!-- Collapsible Flight Phases Grid (DFR Left, Delivery Right) -->
+    <div id="phaseListsCollapse" style="display: none; margin-top: 10px;">
+      <div class="grid-2col">
+        <!-- DFR Flight Phases (Left) -->
+        <div class="card" style="background: var(--bg-card-alt); border: 1px solid var(--border-color); padding: 18px;">
+          <div class="card-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 12px;">
+            <div>
+              <div class="card-title" style="font-size: 1.05rem;">🚨 DFR Flight Phases (<span id="count_dfr_phases">1</span>)</div>
+              <div class="card-subtitle">Total Duration: <strong id="summary_ta_dur" class="symbol">3600 s (60.0 min)</strong></div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnAddDfrPhase">+ Add Phase</button>
+          </div>
+
+          <div class="phases-list" id="dfrPhasesList">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Delivery Flight Phases (Right) -->
+        <div class="card" style="background: var(--bg-card-alt); border: 1px solid var(--border-color); padding: 18px;">
+          <div class="card-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 12px;">
+            <div>
+              <div class="card-title" style="font-size: 1.05rem;">📦 Delivery Flight Phases (<span id="count_del_phases">3</span>)</div>
+              <div class="card-subtitle">Total Duration: <strong id="summary_tb_dur" class="symbol">360 s (6.00 min)</strong></div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnAddDeliveryPhase">+ Add Phase</button>
+          </div>
+
+          <div class="phases-list" id="deliveryPhasesList">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -2671,6 +2682,17 @@
         showToast(`Set all A_x to ${parsed.value} ${parsed.unit || unit}`);
       }
     });
+
+    // Toggle Phase Lists Visibility in Flight Profiles Card
+    const btnToggle = document.getElementById('btnTogglePhaseLists');
+    const collapseEl = document.getElementById('phaseListsCollapse');
+    if (btnToggle && collapseEl) {
+      btnToggle.addEventListener('click', () => {
+        const isHidden = collapseEl.style.display === 'none' || collapseEl.style.display === '';
+        collapseEl.style.display = isHidden ? 'block' : 'none';
+        btnToggle.textContent = isHidden ? 'Hide Phase Details ▲' : 'Show Phase Details ▼';
+      });
+    }
 
     // Preset Selector
     document.getElementById('scenarioPreset').addEventListener('change', (e) => {
