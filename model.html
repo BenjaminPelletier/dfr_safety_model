@@ -666,20 +666,9 @@
       <div class="toolbar-group">
         <label for="scenarioPreset">Preset Scenarios:</label>
         <select id="scenarioPreset" class="btn btn-sm" style="background: var(--bg-card-alt); color: #fff; padding: 6px 10px;">
-          <option value="readme">README Baseline Example (Wing Hummingbird vs Quadcopter)</option>
-          <optgroup label="Sachs Model v2 Scenarios">
-            <option value="sachs_v2_reference">Sachs v2 Reference (1,000 del/day, 24 DFR/day, Out-and-Back, 15m Loiter)</option>
-            <option value="sachs_v2_triangular">Sachs v2 Triangular Routing (1,000 del/day, 24 DFR/day, 2 Hover Stops)</option>
-            <option value="sachs_v2_urban_high">Sachs v2 High-Density Urban (5,000 del/day, 120 DFR/day, 6 Docks)</option>
-            <option value="sachs_v2_transit">Sachs v2 Multi-Phase DFR (Transit + 15m Loiter + Return)</option>
-            <option value="sachs_v2_snmac">Sachs v2 sNMAC Separation Bubble (Ax = 34.1 m²)</option>
-          </optgroup>
-          <optgroup label="ASTM F3548 Baseline Scenarios">
-            <option value="urban_high">High-Density Urban Delivery (500 flights/hr)</option>
-            <option value="zero_notice">Zero Notice / Worst-Case (TN = 0 min)</option>
-            <option value="full_mitigation">Full Strategic Separation (TN ≥ TB)</option>
-            <option value="multiphase_dfr">Multi-Phase DFR Patrol (Climb, Cruise, Descent)</option>
-          </optgroup>
+          <option value="baseline" selected>Baseline Example (Wing Hummingbird vs Skydio X10)</option>
+          <option value="complex">Complex flight phases</option>
+          <option value="sachs_v2_reference">Sachs v2 Reference (1,000 del/day, 24 DFR/day, Out-and-Back, 15m Loiter)</option>
         </select>
       </div>
 
@@ -1196,16 +1185,16 @@
   function getDefaultState() {
     return {
       universal: {
-        tn: 120.0,
+        tn: 60.0,
         tn_unit: 'min',
         ta: 3600.0,
         ta_unit: 'min',
-        ra: 500.0 / (365.0 * 86400.0),
-        ra_unit: 'flights/yr',
+        ra: 8760.0 / (365.0 * 86400.0),
+        ra_unit: 'flights/day',
         tb: 360.0,
         tb_unit: 'min',
-        rb: 100.0 / 3600.0,
-        rb_unit: 'flights/hr',
+        rb: 1000.0 / (24.0 * 3600.0),
+        rb_unit: 'flights/day',
         vops: Math.PI * Math.pow(5000.0, 2) * (350.0 * 0.3048),
         vops_unit: 'm3',
         rops: 5000.0,
@@ -1216,42 +1205,18 @@
       deliveryPhases: [
         {
           id: 'del_1',
-          name: 'Ascend in place',
-          type: 'ascent_descent',
-          direction: 'ascent',
-          vz: 3.0,
-          vz_unit: 'm/s',
-          dz: 250.0 * 0.3048,
-          dz_unit: 'ft',
-          duration: 25.4,
-          duration_unit: 's'
-        },
-        {
-          id: 'del_2',
           name: 'Cruise with oscillation',
           type: 'cruise',
-          vh: 60.0 * 0.44704,
+          vh: 26.822,
           vh_unit: 'mph',
-          distance: (60.0 * 0.44704) * 296.5,
+          distance: 26.822 * 360.0,
           distance_unit: 'mi',
-          H: 100.0 * 0.3048,
+          H: 30.48,
           H_unit: 'ft',
-          F: 2.0 / 360.0,
+          F: 0.011111,
           F_unit: 'minutes/cycle',
-          cycles: (2.0 / 360.0) * 296.5,
-          duration: 296.5,
-          duration_unit: 's'
-        },
-        {
-          id: 'del_3',
-          name: 'Descend in place',
-          type: 'ascent_descent',
-          direction: 'descent',
-          vz: -2.0,
-          vz_unit: 'm/s',
-          dz: 250.0 * 0.3048,
-          dz_unit: 'ft',
-          duration: 38.1,
+          cycles: 0.011111 * 360.0,
+          duration: 360.0,
           duration_unit: 's'
         }
       ],
@@ -1260,27 +1225,39 @@
           id: 'dfr_1',
           name: 'Cruise & loiter',
           type: 'cruise',
-          vh: 35.0 * 0.44704,
+          vh: 15.646,
           vh_unit: 'mph',
-          distance: (35.0 * 0.44704) * 3600.0,
+          distance: 15.646 * 1800.0,
           distance_unit: 'mi',
-          H: 300.0 * 0.3048,
+          H: 91.44,
           H_unit: 'ft',
-          F: 1.0 / 300.0,
+          F: 0.003333,
           F_unit: 'minutes/cycle',
-          cycles: (1.0 / 300.0) * 3600.0,
-          duration: 3600.0,
-          duration_unit: 'min'
+          cycles: 0.003333 * 1800.0,
+          duration: 1800.0,
+          duration_unit: 's'
         }
       ],
-      axMatrix: {}
+      axMatrix: {
+        '2_0': 3.2,
+        '1_1': 0.9,
+        '2_1': 1.2,
+        '5_1': 1.2,
+        '4_1': 0.9,
+        '3_1': 1.2,
+        '4_0': 1.4,
+        '3_0': 3.2,
+        '5_0': 3.2
+      }
     };
   }
 
   let state = getDefaultState();
 
   const Presets = {
-    readme: getDefaultState,
+    baseline: () => getDefaultState(),
+    readme: () => Presets.baseline(),
+    complex: () => deserializeQueryToState('tn=60s&ta=1800.0000000000002s&tb=360s&ra=8760flights%2Fyr&rb=41.6667%2Fhr&vops=8.3786e%2B9&del_phases=v%3Aascent%3A3.000%3A76.20%3A25.40%3Bc%3A26.822%3A30.48%3A0.011111%3A117.77%3Bv%3Adescent%3A-3.000%3A60.96%3A20.32%3Bv%3Aascent%3A1.500%3A60.96%3A40.64%3Bc%3A26.822%3A30.48%3A0.005556%3A117.77%3Bv%3Adescent%3A-2.000%3A76.20%3A38.10&dfr_phases=v%3Aascent%3A10.000%3A76.20%3A7.62%3Bc%3A15.646%3A91.44%3A0.003333%3A1773.33%3Bv%3Adescent%3A-4.000%3A76.20%3A19.05&ax=2_0%3D3.200%2C1_1%3D0.900%2C2_1%3D1.200%2C5_1%3D1.200%2C4_1%3D0.900%2C3_1%3D1.200%2C4_0%3D1.400%2C3_0%3D3.200%2C5_0%3D3.200'),
 
     // --- SACHS MODEL V2 SCENARIOS ---
     sachs_v2_reference: () => {
@@ -1308,7 +1285,7 @@
         deliveryPhases: [
           {
             id: 'del_1',
-            name: 'Outbound Cruise',
+            name: 'Cruise with oscillation',
             type: 'cruise',
             vh: 45.0 * 0.44704,
             vh_unit: 'mph',
@@ -1324,7 +1301,7 @@
           },
           {
             id: 'del_2',
-            name: 'Delivery Stop (Hover & Descent/Ascent)',
+            name: 'Ascend in place',
             type: 'ascent_descent',
             direction: 'ascent',
             vz: 2.0,
@@ -1336,7 +1313,7 @@
           },
           {
             id: 'del_3',
-            name: 'Inbound Return Cruise',
+            name: 'Cruise with oscillation',
             type: 'cruise',
             vh: 45.0 * 0.44704,
             vh_unit: 'mph',
@@ -1354,7 +1331,7 @@
         dfrPhases: [
           {
             id: 'dfr_1',
-            name: 'Scene Loiter & Orbit',
+            name: 'Cruise & loiter',
             type: 'cruise',
             vh: 45.0 * 0.44704,
             vh_unit: 'mph',
@@ -1371,226 +1348,6 @@
         ],
         axMatrix: {}
       };
-    },
-
-    sachs_v2_triangular: () => {
-      const s = Presets.sachs_v2_reference();
-      s.universal.tb = 985.2;
-      s.deliveryPhases = [
-        {
-          id: 'del_1',
-          name: 'Leg 1: Hub to Pickup Cruise',
-          type: 'cruise',
-          vh: 45.0 * 0.44704,
-          vh_unit: 'mph',
-          distance: (45.0 * 0.44704) * 298.4,
-          distance_unit: 'mi',
-          H: 50.0 * 0.3048,
-          H_unit: 'ft',
-          F: 1.0 / 300.0,
-          F_unit: 'minutes/cycle',
-          cycles: (1.0 / 300.0) * 298.4,
-          duration: 298.4,
-          duration_unit: 's'
-        },
-        {
-          id: 'del_2',
-          name: 'Pickup Stop (Hover & Descent/Ascent)',
-          type: 'ascent_descent',
-          direction: 'ascent',
-          vz: 2.0,
-          vz_unit: 'm/s',
-          dz: 200.0 * 0.3048,
-          dz_unit: 'ft',
-          duration: 45.0,
-          duration_unit: 's'
-        },
-        {
-          id: 'del_3',
-          name: 'Leg 2: Pickup to Dropoff Cruise',
-          type: 'cruise',
-          vh: 45.0 * 0.44704,
-          vh_unit: 'mph',
-          distance: (45.0 * 0.44704) * 298.4,
-          distance_unit: 'mi',
-          H: 50.0 * 0.3048,
-          H_unit: 'ft',
-          F: 1.0 / 300.0,
-          F_unit: 'minutes/cycle',
-          cycles: (1.0 / 300.0) * 298.4,
-          duration: 298.4,
-          duration_unit: 's'
-        },
-        {
-          id: 'del_4',
-          name: 'Dropoff Stop (Hover & Descent/Ascent)',
-          type: 'ascent_descent',
-          direction: 'ascent',
-          vz: 2.0,
-          vz_unit: 'm/s',
-          dz: 200.0 * 0.3048,
-          dz_unit: 'ft',
-          duration: 45.0,
-          duration_unit: 's'
-        },
-        {
-          id: 'del_5',
-          name: 'Leg 3: Return to Hub Cruise',
-          type: 'cruise',
-          vh: 45.0 * 0.44704,
-          vh_unit: 'mph',
-          distance: (45.0 * 0.44704) * 298.4,
-          distance_unit: 'mi',
-          H: 50.0 * 0.3048,
-          H_unit: 'ft',
-          F: 1.0 / 300.0,
-          F_unit: 'minutes/cycle',
-          cycles: (1.0 / 300.0) * 298.4,
-          duration: 298.4,
-          duration_unit: 's'
-        }
-      ];
-      return s;
-    },
-
-    sachs_v2_urban_high: () => {
-      const s = Presets.sachs_v2_reference();
-      s.universal.rb = 5000.0 / (12.0 * 3600.0); // 5,000 deliveries / 12 hr = 416.67 flights/hr
-      s.universal.ra = 120.0 / 86400.0; // 6 docks * 20 calls/day = 120 calls/day (= 43,800 calls/year)
-      s.universal.ra_unit = 'flights/day';
-      return s;
-    },
-
-    sachs_v2_transit: () => {
-      const s = Presets.sachs_v2_reference();
-      s.universal.ta = 1380.0;
-      s.dfrPhases = [
-        {
-          id: 'dfr_1',
-          name: 'DFR Outbound Transit (Dock to Scene)',
-          type: 'cruise',
-          vh: 45.0 * 0.44704,
-          vh_unit: 'mph',
-          distance: (45.0 * 0.44704) * 240.0,
-          distance_unit: 'mi',
-          H: 50.0 * 0.3048,
-          H_unit: 'ft',
-          F: 1.0 / 300.0,
-          F_unit: 'minutes/cycle',
-          cycles: (1.0 / 300.0) * 240.0,
-          duration: 240.0,
-          duration_unit: 's'
-        },
-        {
-          id: 'dfr_2',
-          name: 'DFR Scene Loiter & Orbit',
-          type: 'cruise',
-          vh: 45.0 * 0.44704,
-          vh_unit: 'mph',
-          distance: (45.0 * 0.44704) * 900.0,
-          distance_unit: 'mi',
-          H: 200.0 * 0.3048,
-          H_unit: 'ft',
-          F: 1.0 / 300.0,
-          F_unit: 'minutes/cycle',
-          cycles: (1.0 / 300.0) * 900.0,
-          duration: 900.0,
-          duration_unit: 'min'
-        },
-        {
-          id: 'dfr_3',
-          name: 'DFR Inbound Return Transit',
-          type: 'cruise',
-          vh: 45.0 * 0.44704,
-          vh_unit: 'mph',
-          distance: (45.0 * 0.44704) * 240.0,
-          distance_unit: 'mi',
-          H: 50.0 * 0.3048,
-          H_unit: 'ft',
-          F: 1.0 / 300.0,
-          F_unit: 'minutes/cycle',
-          cycles: (1.0 / 300.0) * 240.0,
-          duration: 240.0,
-          duration_unit: 's'
-        }
-      ];
-      return s;
-    },
-
-    sachs_v2_snmac: () => {
-      const s = Presets.sachs_v2_reference();
-      // sNMAC protective volume: 5m horizontal + 1m vertical buffer around aircraft
-      s.axMatrix = {
-        '0_0': 34.1,
-        '1_0': 34.1,
-        '2_0': 34.1
-      };
-      return s;
-    },
-
-    // --- ASTM F3548 BASELINE SCENARIOS ---
-    urban_high: () => {
-      const s = getDefaultState();
-      s.universal.rb = 500.0 / 3600.0;
-      s.universal.tn = 300.0;
-      return s;
-    },
-    zero_notice: () => {
-      const s = getDefaultState();
-      s.universal.tn = 0.0;
-      return s;
-    },
-    full_mitigation: () => {
-      const s = getDefaultState();
-      s.universal.tn = 360.0;
-      return s;
-    },
-    multiphase_dfr: () => {
-      const s = getDefaultState();
-      s.dfrPhases = [
-        {
-          id: 'dfr_1',
-          name: 'DFR Rapid Climb',
-          type: 'ascent_descent',
-          direction: 'ascent',
-          vz: 5.0,
-          vz_unit: 'm/s',
-          dz: 400.0 * 0.3048,
-          dz_unit: 'ft',
-          duration: (400.0 * 0.3048) / 5.0,
-          duration_unit: 's'
-        },
-        {
-          id: 'dfr_2',
-          name: 'DFR High-Speed Transit',
-          type: 'cruise',
-          vh: 45.0 * 0.44704,
-          vh_unit: 'mph',
-          distance: (45.0 * 0.44704) * 3000.0,
-          distance_unit: 'mi',
-          H: 200.0 * 0.3048,
-          H_unit: 'ft',
-          F: 1.0 / 300.0,
-          F_unit: 'minutes/cycle',
-          cycles: 10,
-          duration: 3000.0,
-          duration_unit: 'min'
-        },
-        {
-          id: 'dfr_3',
-          name: 'DFR Descent & Landing',
-          type: 'ascent_descent',
-          direction: 'descent',
-          vz: -3.0,
-          vz_unit: 'm/s',
-          dz: 400.0 * 0.3048,
-          dz_unit: 'ft',
-          duration: (400.0 * 0.3048) / 3.0,
-          duration_unit: 's'
-        }
-      ];
-      s.universal.ta = s.dfrPhases.reduce((acc, p) => acc + p.duration, 0);
-      return s;
     }
   };
 
@@ -2769,7 +2526,7 @@
           const dur = parseFloat(tokens[4]) || Math.abs(dz / vz);
           phases.push({
             id: `del_${idx + 1}`,
-            name: dir === 'descent' ? 'Descent in Place' : 'Climb in Place',
+            name: dir === 'descent' ? 'Descend in place' : 'Ascend in place',
             type: 'ascent_descent',
             direction: dir,
             vz,
@@ -2786,7 +2543,7 @@
           const dur = parseFloat(tokens[4]) || 296.5;
           phases.push({
             id: `del_${idx + 1}`,
-            name: 'Cruise with Oscillation',
+            name: 'Cruise with oscillation',
             type: 'cruise',
             vh,
             vh_unit: 'mph',
@@ -2820,7 +2577,7 @@
           const dur = parseFloat(tokens[4]) || Math.abs(dz / vz);
           phases.push({
             id: `dfr_${idx + 1}`,
-            name: dir === 'descent' ? 'DFR Descent' : 'DFR Climb',
+            name: dir === 'descent' ? 'Descend in place' : 'Ascend in place',
             type: 'ascent_descent',
             direction: dir,
             vz,
@@ -2837,7 +2594,7 @@
           const dur = parseFloat(tokens[4]) || 3600.0;
           phases.push({
             id: `dfr_${idx + 1}`,
-            name: 'DFR Cruise & Loiter',
+            name: 'Cruise & loiter',
             type: 'cruise',
             vh,
             vh_unit: 'mph',
@@ -2849,7 +2606,7 @@
             F_unit: 'minutes/cycle',
             cycles: F * dur,
             duration: dur,
-            duration_unit: 'min'
+            duration_unit: 's'
           });
         }
       });
@@ -2860,6 +2617,7 @@
     }
 
     if (params.has('ax')) {
+      newState.axMatrix = {};
       const entries = params.get('ax').split(',');
       entries.forEach(e => {
         const [k, v] = e.split('=');
@@ -2996,10 +2754,10 @@
     // Reset Defaults
     document.getElementById('btnResetDefault').addEventListener('click', () => {
       state = getDefaultState();
-      document.getElementById('scenarioPreset').value = 'readme';
+      document.getElementById('scenarioPreset').value = 'baseline';
       syncUniversalInputsDisplay();
       renderPhaseLists();
-      showToast('Reset to default scenario');
+      showToast('Reset to baseline scenario');
     });
 
     // Copy URL

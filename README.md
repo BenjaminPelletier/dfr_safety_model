@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This repository contains a model intended to estimate collision risk/rate between homogenous high-volume delivery operations and periodic high-priority drone-as-first-responder (DFR) flights.  DFR flights provide notice to delivery flights a certain amount of time in advance of launch, and no delivery flights will launch after notice is given until the DFR flight completes.  However, any delivery flights already active will continue their operations without adjustment due to the notice.  This means that DFR flights may, at the beginning of the DFR flight, share airspace with active delivery flights that have not been strategically deconflicted.
+This repository contains a model intended to estimate collision risk/rate between homogenous high-volume delivery operations and periodic high-priority drone-as-first-responder (DFR) flights.  DFR flights provide notice to delivery flights a certain amount of time in advance of launch, and no delivery flights will launch after notice is given until the DFR flight completes.  However, any delivery flights already active will continue their operations, sometimes through DFR flight airspace.  This means that DFR flights may, at the beginning of the DFR flight, share airspace with active delivery flights that have not been strategically deconflicted.
 
 ## Bird strike model
 

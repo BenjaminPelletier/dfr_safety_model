@@ -299,13 +299,13 @@ def verify_physics_and_presets() -> tuple[bool, list[str]]:
     """Verify mathematical formulas and preset scenario outputs."""
     errors: list[str] = []
 
-    # Preset 1: Default README Scenario
-    TN = 120.0  # 2 min
-    TA = 3600.0  # 60 min
-    TB = 360.0  # 6 min
-    RB = 100.0 / 3600.0  # 100/hr
-    RA = 500.0 / (365.0 * 86400.0)  # 500/yr
-    Vops = math.pi * math.pow(5000.0, 2) * (350.0 * 0.3048)  # 8.38e9 m3
+    # Preset 1: Baseline Example (Wing Hummingbird vs Skydio X10)
+    TN = 60.0  # 1 min (60 s)
+    TA = 1800.0  # 30 min (1800 s)
+    TB = 360.0  # 6 min (360 s)
+    RB = 1000.0 / (24.0 * 3600.0)  # 1000 flights/day
+    RA = 8760.0 / (365.0 * 86400.0)  # 8,760/yr = 24 flights/day
+    Vops = math.pi * math.pow(5000.0, 2) * (350.0 * 0.3048)  # ~8.3786e9 m3
 
     f_strat = compute_strategic_mitigation(TN, TA, TB)
     expected_f_strat = 1.0 - (TB - TN) ** 2 / (2.0 * TA * TB)
@@ -315,33 +315,23 @@ def verify_physics_and_presets() -> tuple[bool, list[str]]:
     lambda_all = (RB * TB) / Vops
     lambda_unmit = lambda_all * (1.0 - f_strat)
 
-    # 3 Delivery phases vs 1 DFR cruise phase
-    # Del 1: climb 3 m/s, dur 25.4s
-    # Del 2: cruise 60 mph, dur 296.5s
-    # Del 3: descent 2 m/s, dur 38.1s
-    # DFR: cruise 35 mph, dur 3600s
-    va_dfr = 35.0 * 0.44704
-    fa_dfr = 1.0 / 300.0
-    ha_dfr = 300.0 * 0.3048
+    # 1 Delivery cruise phase vs 1 DFR cruise phase
+    va_dfr = 15.646
+    fa_dfr = 0.003333
+    ha_dfr = 91.44
 
-    vrel_1 = relative_speed_ascent_cruise(3.0, va_dfr, fa_dfr, ha_dfr)
-    vrel_2 = relative_speed_cruise_cruise(
-        va_dfr, 60.0 * 0.44704, fa_dfr, ha_dfr, 2.0 / 360.0, 100.0 * 0.3048
-    )
-    vrel_3 = relative_speed_ascent_cruise(2.0, va_dfr, fa_dfr, ha_dfr)
+    vb_del = 26.822
+    fb_del = 0.011111
+    hb_del = 30.48
 
-    weights = compute_phase_weights([3600.0], [25.4, 296.5, 38.1], TN)
-    w1 = weights[0][0]  # 0.0
-    w2 = weights[1][0]  # ~0.7077
-    w3 = weights[2][0]  # ~0.2923
-
-    total_swept = (w1 * vrel_1 * TA * 1.0) + (w2 * vrel_2 * TA * 1.0) + (w3 * vrel_3 * TA * 1.0)
-    coll_per_dfr = lambda_unmit * total_swept
+    vrel = relative_speed_cruise_cruise(va_dfr, vb_del, fa_dfr, ha_dfr, fb_del, hb_del)
+    swept = vrel * TA * 1.0
+    coll_per_dfr = lambda_unmit * swept
     coll_annual = (RA * 365.0 * 86400.0) * coll_per_dfr
 
-    # Expected value around ~1.21e-3 / yr
-    if not (1.0e-3 < coll_annual < 1.5e-3):
-        errors.append(f"Default scenario annual collision risk out of expected range: {coll_annual}")
+    # Expected value around ~1.59e-2 / yr
+    if not (1.3e-2 < coll_annual < 1.8e-2):
+        errors.append(f"Baseline scenario annual collision risk out of expected range: {coll_annual}")
 
     # Preset 2: Sachs v2 Reference
     sachs_TN = 0.0
