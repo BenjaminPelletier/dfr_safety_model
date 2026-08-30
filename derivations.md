@@ -210,21 +210,19 @@ $$\mathbb{E}[D_{\text{rel}}] = \int_0^T |V_A - V_B| \, dt = T |V_A - V_B|$$
 A delivery flight launched at launch time $t_s$ remains in the air during $[t_s, t_s + T_B]$.
 - Delivery flights launched after $-T_N$ do not exist (ground stop).
 - Delivery flights launched before $-T_B$ complete before $t = 0$ ($t_s + T_B < 0$).
-- Only flights launched in the window $t_s \in [-T_B, -T_N]$ remain airborne at or after $t = 0$.
 
-For each flight launched at $t_s \in [-T_B, -T_N]$, its overlap duration with the DFR mission $[0, T_A]$ is $(t_s + T_B)$.
+**Case 1: Advance notice ($0 \le T_N < T_B$):**
+Only flights launched in the window $t_s \in [-T_B, -T_N]$ remain airborne at or after $t = 0$. For each flight launched at $t_s \in [-T_B, -T_N]$, its overlap duration with the DFR mission $[0, T_A]$ is $(t_s + T_B)$.
+Integrating over all launch times in $[-T_B, -T_N]$:
+$$\mathbb{E}[\text{Overlap Time with Notice}] = \int_{-T_B}^{-T_N} R_B (t_s + T_B) \, dt_s = R_B \int_0^{T_B - T_N} u \, du = \frac{1}{2} R_B (T_B - T_N)^2$$
 
-Integrating over all launch times in $[-T_B, -T_N]$ for $0 \le T_N < T_B$:
-
-$$\mathbb{E}[\text{Overlap Time with Notice}] = \int_{-T_B}^{-T_N} R_B (t_s + T_B) \, dt_s$$
-
-Substituting $u = t_s + T_B$ ($du = dt_s$):
-
-$$\mathbb{E}[\text{Overlap Time with Notice}] = R_B \int_0^{T_B - T_N} u \, du = \frac{1}{2} R_B (T_B - T_N)^2$$
-
-If $T_N \ge T_B$, all airborne delivery flights have landed prior to $t = 0$, so:
-
+**Case 2: Complete advance notice ($T_N \ge T_B$):**
+All airborne delivery flights have landed prior to $t = 0$, so:
 $$\mathbb{E}[\text{Overlap Time with Notice}] = 0 \quad (\text{for } T_N \ge T_B)$$
+
+**Case 3: Delayed notice ($T_N < 0$, notice given $|T_N|$ after DFR launch):**
+Flights launched in $t_s \in [-T_B, 0]$ overlap with $[0, T_A]$ for duration $(t_s + T_B)$. Flights launched in $t_s \in [0, -T_N]$ originate during the DFR flight prior to notice and overlap for their full duration $T_B$.
+$$\mathbb{E}[\text{Overlap Time with Notice}] = \int_{-T_B}^0 R_B (t_s + T_B) \, dt_s + \int_0^{-T_N} R_B T_B \, dt_s = \frac{1}{2} R_B T_B^2 + R_B T_B (-T_N) = \frac{1}{2} R_B T_B (T_B - 2 T_N)$$
 
 #### Comparison against unmitigated baseline:
 In the baseline scenario without strategic deconfliction (no ground stop, continuous delivery operations throughout the DFR flight), the expected number of delivery aircraft airborne at any instant is $R_B T_B$. The expected total delivery flight time during $[0, T_A]$ is:
@@ -234,11 +232,11 @@ $$\mathbb{E}[\text{Overlap Time Baseline}] = \int_0^{T_A} (R_B T_B) \, dt = R_B 
 #### Fraction of encounters strategically mitigated ($f_{\text{strategic}}$):
 The fraction of encounters that remain unmitigated is the ratio of overlapping flight hours:
 
-$$1 - f_{\text{strategic}} = \frac{\mathbb{E}[\text{Overlap Time with Notice}]}{\mathbb{E}[\text{Overlap Time Baseline}]} = \frac{\frac{1}{2} R_B (T_B - T_N)^2}{R_B T_A T_B} = \frac{(T_B - T_N)^2}{2 T_A T_B}$$
+$$1 - f_{\text{strategic}} = \frac{\mathbb{E}[\text{Overlap Time with Notice}]}{\mathbb{E}[\text{Overlap Time Baseline}]}$$
 
 Solving for the strategically mitigated fraction $f_{\text{strategic}}$:
 
-$$f_{\text{strategic}} = \begin{cases} 1 - \dfrac{(T_B - T_N)^2}{2 T_A T_B}, & 0 \le T_N < T_B \\ 1, & T_N \ge T_B \end{cases}$$
+$$f_{\text{strategic}} = \begin{cases} 1 - \dfrac{T_B - 2 T_N}{2 T_A}, & T_N < 0 \\ 1 - \dfrac{(T_B - T_N)^2}{2 T_A T_B}, & 0 \le T_N < T_B \\ 1, & T_N \ge T_B \end{cases}$$
 
 ---
 

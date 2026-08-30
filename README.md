@@ -47,6 +47,7 @@ flowchart
   subgraph StrategicMitigationFractionFormula ["Strategic mitigation fraction formula"]
     E12["$$f_{\text{strategic}} = 1; T_N \ge T_B$$"]
     E11["$$f_{\text{strategic}} = 1 - \dfrac{{\left(T_B - T_N\right)}^2} {2 T_A T_B}; 0 \le T_N \lt T_B$$"]
+    E15["$$f_{\text{strategic}} = 1 - \dfrac{T_B - 2 T_N} {2 T_A}; T_N \lt 0$$"]
   end
 
   RelativeDistance{{"Relative distance during DFR flight: $$D_{\text{rel,DFR}}$$"}}
@@ -108,7 +109,7 @@ flowchart
       <td rowspan="6">Universal</td>
       <td rowspan="3">DFR operations</td>
       <td><i>T<sub>N</sub></i></td>
-      <td>Duration of notice given before a DFR flight launches (e.g., 2 minutes)</td>
+      <td>Duration of notice given before a DFR flight launches (e.g., 2 minutes; negative if notice is given after launch)</td>
     </tr>
     <tr>
       <td><i>T</i><sub>A</sub></td>
@@ -293,9 +294,11 @@ _Generated with [plot_elevation.py](./cross_sections/plot_elevation.py)._
 
 When a DFR flight provides notice $T_N$ prior to launch, all future delivery flight launches are halted until the DFR flight completes (duration $T_A$). However, delivery flights already airborne at the time notice is received continue their flights normally (each lasting duration $T_B$).
 
+With a negative notice time ($T_N < 0$), notice is given $|T_N|$ after the DFR flight launches. There is zero mitigation from strategic coordination for the first $|T_N|$ of the DFR flight, after which no new delivery flights launch.
+
 To account for this operational rule, the model computes the fraction of delivery encounters strategically mitigated, $f_{\text{strategic}}$, by comparing the total delivery flight time overlapping with the DFR flight against the uninterrupted baseline (continuous delivery operations without a ground stop):
 
-$$f_{\text{strategic}} = \begin{cases} 1 - \dfrac{(T_B - T_N)^2}{2 T_A T_B}, & 0 \le T_N < T_B \\ 1, & T_N \ge T_B \end{cases}$$
+$$f_{\text{strategic}} = \begin{cases} 1 - \dfrac{T_B - 2 T_N}{2 T_A}, & T_N < 0 \\ 1 - \dfrac{(T_B - T_N)^2}{2 T_A T_B}, & 0 \le T_N < T_B \\ 1, & T_N \ge T_B \end{cases}$$
 
 The unmitigated delivery drone density encountered by the DFR flight is then:
 

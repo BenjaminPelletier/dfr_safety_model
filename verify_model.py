@@ -156,7 +156,10 @@ def compute_strategic_mitigation(tn: float, ta: float, tb: float) -> float:
         return 1.0
     if ta <= 0 or tb <= 0:
         return 0.0
-    val = 1.0 - math.pow(tb - tn, 2) / (2.0 * ta * tb)
+    if tn >= 0:
+        val = 1.0 - math.pow(tb - tn, 2) / (2.0 * ta * tb)
+    else:
+        val = 1.0 - (tb - 2.0 * tn) / (2.0 * ta)
     return max(0.0, min(1.0, val))
 
 
@@ -182,7 +185,10 @@ def compute_phase_weights(dfr_durations: list[float], del_durations: list[float]
         cum_b += d
         del_ends.append(cum_b)
 
-    w_total = 0.5 * (tb - tn) ** 2
+    if tn >= 0:
+        w_total = 0.5 * (tb - tn) ** 2
+    else:
+        w_total = 0.5 * tb * (tb - 2.0 * tn)
 
     def f_overlap(x: float) -> float:
         return 0.5 * max(0.0, x) ** 2
@@ -341,6 +347,20 @@ def verify_physics_and_presets() -> tuple[bool, list[str]]:
     expected_sachs_f = 1.0 - (578.4 ** 2) / (2.0 * 900.0 * 578.4)  # ~0.6787
     if abs(sachs_f_strat - expected_sachs_f) > 1e-9:
         errors.append(f"Sachs f_strat mismatch: got {sachs_f_strat}, expected {expected_sachs_f}")
+
+    # Negative Notice Time Verification (T_N < 0)
+    neg_TN = -60.0  # Notice given 60s after DFR launch
+    neg_TA = 1800.0
+    neg_TB = 360.0
+    neg_f_strat = compute_strategic_mitigation(neg_TN, neg_TA, neg_TB)
+    expected_neg_f = 1.0 - (neg_TB - 2.0 * neg_TN) / (2.0 * neg_TA)
+    if abs(neg_f_strat - expected_neg_f) > 1e-9:
+        errors.append(f"Negative TN f_strat mismatch: got {neg_f_strat}, expected {expected_neg_f}")
+
+    neg_weights = compute_phase_weights([1800.0], [25.4, 296.5, 38.1], neg_TN)
+    neg_weights_sum = sum(sum(row) for row in neg_weights)
+    if abs(neg_weights_sum - 1.0) > 1e-9:
+        errors.append(f"Negative TN phase weights sum mismatch: got {neg_weights_sum}, expected 1.0")
 
     return len(errors) == 0, errors
 

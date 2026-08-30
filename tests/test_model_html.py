@@ -1,6 +1,8 @@
 from pathlib import Path
 import pytest
 from verify_model import (
+    compute_phase_weights,
+    compute_strategic_mitigation,
     verify_html_structure,
     verify_dom_and_js_ids,
     verify_rate_conversions_and_units,
@@ -45,6 +47,34 @@ def test_naming_and_matrix_sorting():
 def test_formatting_and_profile_rendering():
     passed, errors = verify_formatting_and_profile_rendering()
     assert passed, f"Formatting/profile errors: {errors}"
+
+
+def test_negative_notice_time():
+    """Verify mitigation fraction and phase weights with negative notice times."""
+    ta = 1800.0
+    tb = 360.0
+    tn = -60.0  # Notice given 60s after DFR launch
+
+    # f_strategic = 1 - (TB - 2*TN) / (2*TA) = 1 - (360 - 2*(-60)) / (2 * 1800) = 1 - 480 / 3600 = 13/15
+    f_strat = compute_strategic_mitigation(tn, ta, tb)
+    assert abs(f_strat - (1.0 - 480.0 / 3600.0)) < 1e-9
+
+    # Verify weights sum to 1
+    dfr_phases = [30.0, 1770.0]  # First phase occurs entirely before notice at 60s
+    del_phases = [25.4, 296.5, 38.1]
+    weights = compute_phase_weights(dfr_phases, del_phases, tn)
+    total_w = sum(sum(row) for row in weights)
+    assert abs(total_w - 1.0) < 1e-9
+
+    # For the first DFR phase [0, 30], since 30 <= -TN = 60, all delivery phases
+    # are encountered proportionally to their full mission durations
+    w_del_in_first_dfr = [weights[i][0] for i in range(len(del_phases))]
+    sum_first_dfr = sum(w_del_in_first_dfr)
+    assert sum_first_dfr > 0
+    del_proportions = [w / sum_first_dfr for w in w_del_in_first_dfr]
+    expected_proportions = [d / tb for d in del_phases]
+    for p, exp in zip(del_proportions, expected_proportions):
+        assert abs(p - exp) < 1e-9
 
 
 def test_run_all_verifications(html_path):

@@ -738,7 +738,7 @@
               <option value="hr">hr</option>
             </select>
           </div>
-          <div class="helper-text">Advance notice before DFR launch</div>
+          <div class="helper-text">Advance notice before DFR launch (negative if after launch)</div>
         </div>
       </div>
     </div>
@@ -1364,10 +1364,16 @@
     const lambdaAll = (Vops > 0 && TB > 0) ? (RB * TB) / Vops : 0;
 
     let fStrategic = 1.0;
-    if (TN < TB) {
+    if (TN >= TB) {
+      fStrategic = 1.0;
+    } else if (TN >= 0) {
       fStrategic = (TA > 0 && TB > 0) ? 1.0 - Math.pow(TB - TN, 2) / (2.0 * TA * TB) : 0.0;
     } else {
-      fStrategic = 1.0;
+      // With negative notice time (TN < 0), notice is given |TN| after DFR launch.
+      // There is zero mitigation for the first |TN| of the DFR flight.
+      // Total overlap area = TB * (-TN) + 0.5 * TB^2 = 0.5 * TB * (TB - 2*TN).
+      // f_strategic = 1 - (TB - 2*TN) / (2*TA).
+      fStrategic = (TA > 0 && TB > 0) ? 1.0 - (TB - 2.0 * TN) / (2.0 * TA) : 0.0;
     }
     fStrategic = Math.max(0.0, Math.min(1.0, fStrategic));
 
@@ -1393,7 +1399,14 @@
       delEnds.push(cumB);
     });
 
-    const Wtotal = (TN < TB) ? 0.5 * Math.pow(TB - TN, 2) : 0.0;
+    let Wtotal = 0.0;
+    if (TN >= TB) {
+      Wtotal = 0.0;
+    } else if (TN >= 0) {
+      Wtotal = 0.5 * Math.pow(TB - TN, 2);
+    } else {
+      Wtotal = 0.5 * TB * (TB - 2.0 * TN);
+    }
 
     function F_overlap(x) {
       return x > 0 ? 0.5 * x * x : 0.0;
@@ -1584,6 +1597,16 @@
     document.getElementById('disp_lambda_all').innerHTML = `${formatSig3(model.lambdaAll)} /m³`;
     document.getElementById('disp_f_strategic').textContent = `${(model.fStrategic * 100).toFixed(1)}%`;
     document.getElementById('bar_f_strategic').style.width = `${(model.fStrategic * 100).toFixed(2)}%`;
+    const formulaEl = document.getElementById('disp_f_strategic_formula');
+    if (formulaEl) {
+      if (model.TN >= model.TB) {
+        formulaEl.innerHTML = 'f<sub>strategic</sub> = 1 (T<sub>N</sub> ≥ T<sub>B</sub>)';
+      } else if (model.TN >= 0) {
+        formulaEl.innerHTML = 'f<sub>strategic</sub> = 1 - (T<sub>B</sub>-T<sub>N</sub>)² / (2 T<sub>A</sub> T<sub>B</sub>)';
+      } else {
+        formulaEl.innerHTML = 'f<sub>strategic</sub> = 1 - (T<sub>B</sub>-2T<sub>N</sub>) / (2 T<sub>A</sub>)';
+      }
+    }
     document.getElementById('disp_lambda_unmitigated').innerHTML = `${formatSig3(model.lambdaUnmitigated)} /m³`;
 
     // Hero Final KPI displays (3 significant figures)
@@ -1725,12 +1748,16 @@
 
   function renderAltitudeProfile(s) {
     const svg = document.getElementById('profileChartSvg');
+    if (!svg) return;
     svg.innerHTML = '';
 
     const TB = s.deliveryPhases.reduce((acc, p) => acc + p.duration, 0);
     const TA = s.dfrPhases.reduce((acc, p) => acc + p.duration, 0);
     const TN = s.universal.tn || 0;
-    const Tmax = Math.max(TB, TN + TA, 1e-3);
+
+    const delOffset = TN < 0 ? -TN : 0;
+    const dfrOffset = TN >= 0 ? TN : 0;
+    const Tmax = Math.max(TB + delOffset, TA + dfrOffset, 1e-3);
 
     const W = 1000;
     const H = 160;
@@ -1790,19 +1817,19 @@
       return points;
     }
 
-    const delPoints = buildPoints(s.deliveryPhases, TB, 0);
-    const dfrPoints = buildPoints(s.dfrPhases, TA, TN);
+    const delPoints = buildPoints(s.deliveryPhases, TB, delOffset);
+    const dfrPoints = buildPoints(s.dfrPhases, TA, dfrOffset);
 
     function makePath(pts) {
       if (!pts || pts.length === 0) return '';
       return pts.map((pt, i) => (i === 0 ? `M ${pt[0]} ${pt[1]}` : `L ${pt[0]} ${pt[1]}`)).join(' ');
     }
 
-    const dfrStartX = pad + (TN / Tmax) * totalWidth;
+    const markerX = TN > 0 ? (pad + (TN / Tmax) * totalWidth) : (TN < 0 ? (pad + ((-TN) / Tmax) * totalWidth) : 0);
 
     svg.innerHTML = `
       <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#334155" stroke-width="1.5" />
-      ${TN > 0 ? `<line x1="${dfrStartX}" y1="26" x2="${dfrStartX}" y2="${H - pad}" stroke="#f43f5e" stroke-width="1" stroke-dasharray="3,3" opacity="0.6" />` : ''}
+      ${TN !== 0 ? `<line x1="${markerX}" y1="26" x2="${markerX}" y2="${H - pad}" stroke="${TN > 0 ? '#f43f5e' : '#38bdf8'}" stroke-width="1" stroke-dasharray="3,3" opacity="0.6" />` : ''}
       ${delPoints.length > 0 ? `<path d="${makePath(delPoints)}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
       ${dfrPoints.length > 0 ? `<path d="${makePath(dfrPoints)}" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />` : ''}
       ${delPoints.length > 0 ? `
@@ -1923,7 +1950,6 @@
     bindInputControl(tnInput, {
       category: 'time',
       unitElement: tnUnit,
-      min: 0,
       getSi: () => state.universal.tn,
       setSi: (si) => { state.universal.tn = si; }
     });
