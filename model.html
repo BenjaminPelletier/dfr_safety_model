@@ -1697,8 +1697,43 @@
   }
 
   // --- FAST IN-PLACE UI UPDATER ---
+  function updatePhaseBadges() {
+    const dfrTotal = state.dfrPhases.reduce((sum, p) => sum + p.duration, 0);
+    const dfrBadges = document.querySelectorAll('#dfrPhasesList .badge-fraction');
+    state.dfrPhases.forEach((p, idx) => {
+      if (dfrBadges[idx]) {
+        const wt = dfrTotal > 0 ? (p.duration / dfrTotal) * 100 : 0;
+        dfrBadges[idx].textContent = `${wt.toFixed(1)}% duration (${p.duration.toFixed(1)}s)`;
+      }
+    });
+
+    const delTotal = state.deliveryPhases.reduce((sum, p) => sum + p.duration, 0);
+    const delBadges = document.querySelectorAll('#deliveryPhasesList .badge-fraction');
+    state.deliveryPhases.forEach((p, idx) => {
+      if (delBadges[idx]) {
+        const wt = delTotal > 0 ? (p.duration / delTotal) * 100 : 0;
+        delBadges[idx].textContent = `${wt.toFixed(1)}% duration (${p.duration.toFixed(1)}s)`;
+      }
+    });
+  }
+
   function updateOutputsOnly() {
+    state.universal.ta = state.dfrPhases.reduce((sum, p) => sum + p.duration, 0);
+    state.universal.tb = state.deliveryPhases.reduce((sum, p) => sum + p.duration, 0);
+
     const model = computeModel(state);
+
+    // Sync input_ta and input_tb if not actively being typed in
+    const taInput = document.getElementById('input_ta');
+    const taUnit = document.getElementById('unit_ta');
+    if (taInput && document.activeElement !== taInput) {
+      taInput.value = formatCleanNumber(convertFromSi(state.universal.ta, taUnit ? taUnit.value : 'min', 'time'));
+    }
+    const tbInput = document.getElementById('input_tb');
+    const tbUnit = document.getElementById('unit_tb');
+    if (tbInput && document.activeElement !== tbInput) {
+      tbInput.value = formatCleanNumber(convertFromSi(state.universal.tb, tbUnit ? tbUnit.value : 'min', 'time'));
+    }
 
     // Intermediate KPI displays (3 significant figures)
     document.getElementById('disp_airborne_count').textContent = model.airborneDeliveryCount.toFixed(2);
@@ -1736,6 +1771,7 @@
     document.getElementById('count_dfr_phases').textContent = state.dfrPhases.length;
     document.getElementById('summary_ta_dur').textContent = `${model.TA.toFixed(1)} s (${(model.TA / 60).toFixed(2)} min)`;
 
+    updatePhaseBadges();
     updateUrlState();
   }
 
@@ -2068,7 +2104,10 @@
         state.universal.vops = si;
         const hops = state.universal.hops || (350 * 0.3048);
         state.universal.rops = Math.sqrt(si / (Math.PI * hops));
-        document.getElementById('input_rops').value = formatCleanNumber(convertFromSi(state.universal.rops, document.getElementById('unit_rops').value, 'distance'));
+        const ropsEl = document.getElementById('input_rops');
+        if (ropsEl && document.activeElement !== ropsEl) {
+          ropsEl.value = formatCleanNumber(convertFromSi(state.universal.rops, document.getElementById('unit_rops').value, 'distance'));
+        }
       }
     });
 
@@ -2085,8 +2124,10 @@
       getSi: () => state.universal.rops,
       setSi: (si) => {
         state.universal.rops = si;
-        state.universal.vops = Math.PI * Math.pow(si, 2) * state.universal.hops;
-        vopsInput.value = formatCleanNumber(convertFromSi(state.universal.vops, vopsUnit.value, 'volume'));
+        state.universal.vops = Math.PI * Math.pow(si, 2) * (state.universal.hops || (350 * 0.3048));
+        if (vopsInput && document.activeElement !== vopsInput) {
+          vopsInput.value = formatCleanNumber(convertFromSi(state.universal.vops, vopsUnit.value, 'volume'));
+        }
       }
     });
 
@@ -2097,8 +2138,10 @@
       getSi: () => state.universal.hops,
       setSi: (si) => {
         state.universal.hops = si;
-        state.universal.vops = Math.PI * Math.pow(state.universal.rops, 2) * si;
-        vopsInput.value = formatCleanNumber(convertFromSi(state.universal.vops, vopsUnit.value, 'volume'));
+        state.universal.vops = Math.PI * Math.pow(state.universal.rops || 5000, 2) * si;
+        if (vopsInput && document.activeElement !== vopsInput) {
+          vopsInput.value = formatCleanNumber(convertFromSi(state.universal.vops, vopsUnit.value, 'volume'));
+        }
       }
     });
   }
@@ -2643,7 +2686,7 @@
     toggleGeom.addEventListener('click', () => {
       const isHidden = geomPanel.style.display === 'none';
       geomPanel.style.display = isHidden ? 'block' : 'none';
-      toggleGeom.textContent = isHidden ? '📐 Cylinder Geometry Calculator (Radius & Ceiling) ▲' : '📐 Cylinder Geometry Calculator (Radius & Ceiling) ▼';
+      toggleGeom.textContent = isHidden ? '📐 Homogenous Operations in a Cylinder ▲' : '📐 Homogenous Operations in a Cylinder ▼';
     });
 
     // Add Phase Buttons
