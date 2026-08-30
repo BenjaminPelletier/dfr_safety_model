@@ -1577,17 +1577,52 @@
     const lambdaUnmitigated = lambdaAll * (1.0 - fStrategic);
     const airborneDeliveryCount = RB * TB;
 
+    // Cumulative start and end times along mission timelines
+    const dfrStarts = [];
+    const dfrEnds = [];
+    let cumA = 0;
+    s.dfrPhases.forEach(p => {
+      dfrStarts.push(cumA);
+      cumA += p.duration;
+      dfrEnds.push(cumA);
+    });
+
+    const delStarts = [];
+    const delEnds = [];
+    let cumB = 0;
+    s.deliveryPhases.forEach(p => {
+      delStarts.push(cumB);
+      cumB += p.duration;
+      delEnds.push(cumB);
+    });
+
+    const Wtotal = (TN < TB) ? 0.5 * Math.pow(TB - TN, 2) : 0.0;
+
+    function F_overlap(x) {
+      return x > 0 ? 0.5 * x * x : 0.0;
+    }
+
     const regimes = [];
     let totalSweptVolumeDfr = 0.0;
     let weightedRelativeSpeed = 0.0;
     let totalRelativeDistance = 0.0;
 
     s.deliveryPhases.forEach((dp, i) => {
-      const wb = TB > 0 ? dp.duration / TB : 0;
+      const b1 = delStarts[i];
+      const b2 = delEnds[i];
 
       s.dfrPhases.forEach((ap, j) => {
-        const wa = TA > 0 ? ap.duration / TA : 0;
-        const wij = wb * wa;
+        const a1 = dfrStarts[j];
+        const a2 = dfrEnds[j];
+
+        const Wij = (TN >= TB) ? 0.0 : Math.max(0.0,
+          F_overlap(b2 - a1 - TN) -
+          F_overlap(b2 - a2 - TN) -
+          F_overlap(b1 - a1 - TN) +
+          F_overlap(b1 - a2 - TN)
+        );
+
+        const wij = Wtotal > 0 ? Wij / Wtotal : 0.0;
 
         let vrel = 0.0;
         let regimeType = '';
@@ -1657,6 +1692,7 @@
           dfrPhase: ap,
           regimeType,
           weight: wij,
+          Wij,
           vrel,
           Drel: Drel_ij,
           Ax: Ax_ij,

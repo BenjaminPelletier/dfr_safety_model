@@ -160,6 +160,51 @@ def compute_strategic_mitigation(tn: float, ta: float, tb: float) -> float:
     return max(0.0, min(1.0, val))
 
 
+def compute_phase_weights(dfr_durations: list[float], del_durations: list[float], tn: float) -> list[list[float]]:
+    """Calculates geometric timeline overlap interaction weights w_ij."""
+    tb = sum(del_durations)
+    if tn >= tb:
+        return [[0.0] * len(dfr_durations) for _ in range(len(del_durations))]
+
+    dfr_starts = []
+    dfr_ends = []
+    cum_a = 0.0
+    for d in dfr_durations:
+        dfr_starts.append(cum_a)
+        cum_a += d
+        dfr_ends.append(cum_a)
+
+    del_starts = []
+    del_ends = []
+    cum_b = 0.0
+    for d in del_durations:
+        del_starts.append(cum_b)
+        cum_b += d
+        del_ends.append(cum_b)
+
+    w_total = 0.5 * (tb - tn) ** 2
+
+    def f_overlap(x: float) -> float:
+        return 0.5 * max(0.0, x) ** 2
+
+    weights = []
+    for i in range(len(del_durations)):
+        b1, b2 = del_starts[i], del_ends[i]
+        row = []
+        for j in range(len(dfr_durations)):
+            a1, a2 = dfr_starts[j], dfr_ends[j]
+            w_ij = max(
+                0.0,
+                f_overlap(b2 - a1 - tn)
+                - f_overlap(b2 - a2 - tn)
+                - f_overlap(b1 - a1 - tn)
+                + f_overlap(b1 - a2 - tn),
+            )
+            row.append(w_ij / w_total if w_total > 0 else 0.0)
+        weights.append(row)
+    return weights
+
+
 # --- VERIFICATION TEST SUITE ---
 
 def verify_html_structure(html_path: Path) -> tuple[bool, list[str]]:
@@ -271,10 +316,10 @@ def verify_physics_and_presets() -> tuple[bool, list[str]]:
     lambda_unmit = lambda_all * (1.0 - f_strat)
 
     # 3 Delivery phases vs 1 DFR cruise phase
-    # Del 1: climb 3 m/s, dur 25.4s (wt = 25.4/360)
-    # Del 2: cruise 60 mph, dur 296.5s (wt = 296.5/360)
-    # Del 3: descent 2 m/s, dur 38.1s (wt = 38.1/360)
-    # DFR: cruise 35 mph, dur 3600s (wt = 1.0)
+    # Del 1: climb 3 m/s, dur 25.4s
+    # Del 2: cruise 60 mph, dur 296.5s
+    # Del 3: descent 2 m/s, dur 38.1s
+    # DFR: cruise 35 mph, dur 3600s
     va_dfr = 35.0 * 0.44704
     fa_dfr = 1.0 / 300.0
     ha_dfr = 300.0 * 0.3048
@@ -285,16 +330,17 @@ def verify_physics_and_presets() -> tuple[bool, list[str]]:
     )
     vrel_3 = relative_speed_ascent_cruise(2.0, va_dfr, fa_dfr, ha_dfr)
 
-    w1 = 25.4 / 360.0
-    w2 = 296.5 / 360.0
-    w3 = 38.1 / 360.0
+    weights = compute_phase_weights([3600.0], [25.4, 296.5, 38.1], TN)
+    w1 = weights[0][0]  # 0.0
+    w2 = weights[1][0]  # ~0.7077
+    w3 = weights[2][0]  # ~0.2923
 
     total_swept = (w1 * vrel_1 * TA * 1.0) + (w2 * vrel_2 * TA * 1.0) + (w3 * vrel_3 * TA * 1.0)
     coll_per_dfr = lambda_unmit * total_swept
     coll_annual = (RA * 365.0 * 86400.0) * coll_per_dfr
 
-    # Expected value around ~1.28e-3 / yr
-    if not (1.0e-3 < coll_annual < 1.6e-3):
+    # Expected value around ~1.21e-3 / yr
+    if not (1.0e-3 < coll_annual < 1.5e-3):
         errors.append(f"Default scenario annual collision risk out of expected range: {coll_annual}")
 
     # Preset 2: Sachs v2 Reference

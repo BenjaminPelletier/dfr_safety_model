@@ -239,3 +239,71 @@ $$1 - f_{\text{strategic}} = \frac{\mathbb{E}[\text{Overlap Time with Notice}]}{
 Solving for the strategically mitigated fraction $f_{\text{strategic}}$:
 
 $$f_{\text{strategic}} = \begin{cases} 1 - \dfrac{(T_B - T_N)^2}{2 T_A T_B}, & 0 \le T_N < T_B \\ 1, & T_N \ge T_B \end{cases}$$
+
+---
+
+## Flight phases
+
+### Flight phase interaction weights
+
+#### Problem setup and timelines
+
+Let:
+- A DFR flight operate over the mission time window $t \in [0, T_A]$, partitioned into $M$ sequential phases where phase $j \in \{1, \dots, M\}$ spans $[t_{A,j}^{\text{start}}, t_{A,j}^{\text{end}}]$ with duration $\Delta t_{A,j} = t_{A,j}^{\text{end}} - t_{A,j}^{\text{start}}$ (where $t_{A,0}^{\text{start}} = 0$ and $t_{A,M}^{\text{end}} = T_A$).
+- Delivery flights originate at a Poisson rate $R_B$ uniformly over operational volume $V_{\text{ops}}$ up to notice time $-T_N$, after which no new delivery flights launch.
+- Each delivery flight has duration $T_B$, partitioned into $N$ sequential phases where phase $i \in \{1, \dots, N\}$ spans internal flight age $\tau_B \in [t_{B,i}^{\text{start}}, t_{B,i}^{\text{end}}]$ with duration $\Delta t_{B,i} = t_{B,i}^{\text{end}} - t_{B,i}^{\text{start}}$ (where $t_{B,0}^{\text{start}} = 0$ and $t_{B,N}^{\text{end}} = T_B$).
+- $T_A \ge T_B - T_N$ and $0 \le T_N < T_B$.
+
+#### Active delivery population at DFR elapsed time $t$
+
+A delivery flight launched at launch time $t_s \le -T_N$ has internal age $\tau_B = t - t_s$ at DFR mission time $t \ge 0$.
+
+The flight remains airborne at time $t$ if and only if $t_s \le t \le t_s + T_B$, which requires:
+$$t - T_B \le t_s \le -T_N \implies t + T_N \le \tau_B \le T_B$$
+
+For $t > T_B - T_N$, this interval is empty and no delivery flights remain in the air.
+
+The differential density of delivery aircraft with internal age in $[\tau_B, \tau_B + d\tau_B]$ per unit volume is:
+$$d\lambda(\tau_B) = \frac{R_B}{V_{\text{ops}}} d\tau_B \qquad \text{for } \tau_B \in [t + T_N, T_B]$$
+
+#### Differential collision rate and encounter area
+
+At DFR time $t$, the DFR aircraft is in phase $j$ (kinematics $\vec{v}_{A,j}$). A delivery aircraft of age $\tau_B$ is in phase $i$ (kinematics $\vec{v}_{B,i}$).
+
+The differential expected collision count per DFR flight contributed by regime $(i, j)$ over time element $dt$ and delivery age element $d\tau_B$ is:
+$$d^2\mathbb{E}[N_{\text{coll}}^{(i,j)}] = \mathbb{E}[v_{\text{rel},ij}] A_{x,ij} \, d\lambda(\tau_B) \, dt = \frac{R_B}{V_{\text{ops}}} \mathbb{E}[v_{\text{rel},ij}] A_{x,ij} \, dt \, d\tau_B$$
+
+Integrating over the active encounter domain in the $(t, \tau_B)$ plane:
+$$\mathbb{E}[N_{\text{coll,DFR flight}}^{(i,j)}] = \frac{R_B}{V_{\text{ops}}} \mathbb{E}[v_{\text{rel},ij}] A_{x,ij} W_{ij}$$
+
+where $W_{ij}$ is the geometric overlap area between the regime rectangle $R_{ij} = [t_{A,j}^{\text{start}}, t_{A,j}^{\text{end}}] \times [t_{B,i}^{\text{start}}, t_{B,i}^{\text{end}}]$ and the active airborne encounter region $\mathcal{T} = \{(t, \tau_B) : t \ge 0, \, \tau_B \le T_B, \, \tau_B - t \ge T_N\}$:
+$$W_{ij} = \iint_{R_{ij}} \mathbf{1}_{\{\tau_B - t \ge T_N\}} \, dt \, d\tau_B$$
+
+#### Total encounter area and connection to unmitigated density
+
+Summing $W_{ij}$ over all $i \in \{1, \dots, N\}$ and $j \in \{1, \dots, M\}$ yields the total area of the active encounter triangle $\mathcal{T}$:
+$$W_{\text{total}} = \sum_{i=1}^N \sum_{j=1}^M W_{ij} = \int_0^{T_B - T_N} \left( \int_{t + T_N}^{T_B} d\tau_B \right) dt = \int_0^{T_B - T_N} (T_B - T_N - t) \, dt = \frac{1}{2}(T_B - T_N)^2$$
+
+Recalling the unmitigated delivery density $\lambda_{\text{unmitigated}} = \frac{R_B T_B}{V_{\text{ops}}} (1 - f_{\text{strategic}}) = \frac{R_B (T_B - T_N)^2}{2 V_{\text{ops}} T_A}$:
+$$\frac{R_B}{V_{\text{ops}}} W_{\text{total}} = \frac{R_B (T_B - T_N)^2}{2 V_{\text{ops}}} = \lambda_{\text{unmitigated}} T_A$$
+
+Defining the dimensionless normalized regime weight $w_{ij} = \frac{W_{ij}}{W_{\text{total}}} = \frac{W_{ij}}{\frac{1}{2}(T_B - T_N)^2}$ (where $\sum_{i,j} w_{ij} = 1$):
+$$\mathbb{E}[N_{\text{coll,DFR flight}}] = \sum_{i=1}^N \sum_{j=1}^M \mathbb{E}[N_{\text{coll,DFR flight}}^{(i,j)}] = \sum_{i=1}^N \sum_{j=1}^M w_{ij} \left( \lambda_{\text{unmitigated}} T_A \mathbb{E}[v_{\text{rel},ij}] A_{x,ij} \right) = \sum_{i=1}^N \sum_{j=1}^M w_{ij} \, \mathbb{E}[N_{\text{coll,DFR flight}}^{(i,j)}]$$
+
+Multiplying by annual DFR flight count $R_{A,\text{annual}}$ gives the total annual collision rate:
+$$\mathbb{E}[N_{\text{collisions,annual}}] = \sum_{i=1}^N \sum_{j=1}^M w_{ij} \, \mathbb{E}[N_{\text{collisions,annual}}^{(i,j)}]$$
+
+#### Closed-form evaluation of $W_{ij}$
+
+For any rectangle $[a_1, a_2] \times [b_1, b_2]$, the double integral $\iint_{[a_1, a_2] \times [b_1, b_2]} \mathbf{1}_{\{\tau_B - t - T_N \ge 0\}} \, dt \, d\tau_B$ can be evaluated by applying the 2D Fundamental Theorem of Calculus with potential function $G(t, \tau_B) = -\frac{1}{2}\max(0, \tau_B - t - T_N)^2$, whose mixed second partial derivative is $\frac{\partial^2 G}{\partial t \partial \tau_B} = \mathbf{1}_{\{\tau_B - t - T_N \ge 0\}}$.
+
+Letting $F(x) = \frac{1}{2}\max(0, x)^2$:
+$$W_{ij} = F(b_2 - a_1 - T_N) - F(b_2 - a_2 - T_N) - F(b_1 - a_1 - T_N) + F(b_1 - a_2 - T_N)$$
+
+where $a_1 = t_{A,j}^{\text{start}}$, $a_2 = t_{A,j}^{\text{end}}$, $b_1 = t_{B,i}^{\text{start}}$, and $b_2 = t_{B,i}^{\text{end}}$.
+
+#### Key physical behaviors verified by the model
+
+1. **DFR duration invariance:** For any DFR phase $j$ occurring after all delivery flights have cleared ($t_{A,j}^{\text{start}} \ge T_B - T_N$), we have $b_2 - a_1 - T_N \le T_B - (T_B - T_N) - T_N = 0$, so $W_{ij} = 0$. Hence, lengthening a DFR cruise mission beyond $T_B - T_N$ has zero effect on the collision rate per DFR flight or the relative weights of earlier phases.
+2. **Delivery phase landing exposure:** When $T_N = 0$, the cumulative delivery exposure up to flight age $\tau$ is $\int_0^\tau s \, ds = \frac{1}{2}\tau^2$. The exposure density grows linearly with flight age $\tau$, meaning delivery flights near landing ($\tau \approx T_B$) experience far greater encounter weight than delivery flights near takeoff ($\tau \approx 0$).
+3. **Preflight notice clearing early phases:** When $T_N > 0$, any delivery phase that finishes before notice time ($t_{B,i}^{\text{end}} \le T_N$) has $b_2 - a_1 - T_N \le T_N - 0 - T_N = 0$, yielding $W_{ij} = 0$. Such early phases (e.g. initial climb) are never encountered by the DFR flight.

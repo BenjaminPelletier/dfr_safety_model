@@ -168,38 +168,56 @@ flowchart
 
 ### Flight phases
 
-In practice, operational flights are not restricted to a single monolithic behavior; instead, missions are partitioned into multiple distinct flight phases (e.g., vertical takeoff/climb, horizontal transit or loiter, and vertical descent/landing).
+In practice, operational flights are not restricted to a single monolithic behavior; instead, missions are partitioned into sequential flight phases (e.g., vertical takeoff/climb, horizontal cruise or loiter, and vertical descent/landing).
 
-The pipeline shown above evaluates risk under a single assumed pair of flight behaviors. To estimate the overall collision rate for complete operations, we can define $N$ phases for delivery flights and $M$ phases for DFR flights:
+Because delivery launches stop upon DFR notice ($T_N$), delivery flights only share airspace with the DFR flight during the beginning of the DFR mission ($t \in [0, T_B - T_N]$). Consequently:
+- **DFR phase exposure:** Any DFR flight phase occurring after $t = T_B - T_N$ has zero encounters with delivery drones. Extending DFR mission length (e.g., a 10x longer cruise) does not increase exposure or dilute the weighting of earlier phases.
+- **Delivery phase exposure:** Delivery aircraft active during the DFR flight are nearing the end of their flights (elapsed mission time $\tau_B \ge t + T_N \ge T_N$), so the encounter is disproportionately exposed to later delivery phases (descent/landing) and sees fewer (or zero) delivery aircraft in earlier phases (climb/takeoff).
 
-1. **Phase time fractions:**
-   - For delivery flights, phase $i \in \{1, \dots, N\}$ has duration $t_{B,i}$, representing a time fraction $w_{B,i} = \frac{t_{B,i}}{T_B}$, where $\sum_{i=1}^N w_{B,i} = 1$.
-   - For DFR flights, phase $j \in \{1, \dots, M\}$ has duration $t_{A,j}$, representing a time fraction $w_{A,j} = \frac{t_{A,j}}{T_A}$, where $\sum_{j=1}^M w_{A,j} = 1$.
+#### Interaction regime weights
 
-2. **Joint regime probabilities:**
-   The simultaneous occurrence of delivery phase $i$ and DFR phase $j$ defines an interaction regime $(i, j)$ with weight:
-   $$w_{ij} = w_{B,i} \cdot w_{A,j}, \qquad \sum_{i=1}^N \sum_{j=1}^M w_{ij} = 1$$
+To evaluate risk across $N$ sequential delivery phases and $M$ sequential DFR phases:
 
-3. **Regime-specific parameters:**
-   For each interaction regime $(i, j)$, the user evaluates the corresponding relative distance formula and selects the appropriate combined cross-sectional area $A_{x,ij}$ from an $N \times M$ matrix (since $A_x$ depends on the relative kinematics of both aircraft during that specific regime).
+1. **Phase timelines:**
+   - Delivery phase $i \in \{1, \dots, N\}$ spans delivery mission time interval $[t_{B,i}^{\text{start}}, t_{B,i}^{\text{end}}]$ with duration $\Delta t_{B,i} = t_{B,i}^{\text{end}} - t_{B,i}^{\text{start}}$.
+   - DFR phase $j \in \{1, \dots, M\}$ spans DFR mission time interval $[t_{A,j}^{\text{start}}, t_{A,j}^{\text{end}}]$ with duration $\Delta t_{A,j} = t_{A,j}^{\text{end}} - t_{A,j}^{\text{start}}$.
+
+2. **Geometric overlap in the $(t, \tau_B)$ timeline plane:**
+   Regime $(i, j)$ defines a rectangle $R_{ij} = [t_{A,j}^{\text{start}}, t_{A,j}^{\text{end}}] \times [t_{B,i}^{\text{start}}, t_{B,i}^{\text{end}}]$. Active airborne encounters only occur in the region $\tau_B - t \ge T_N$ (with $t \ge 0, \tau_B \le T_B$). The unmitigated encounter weight $W_{ij}$ (units of $\text{s}^2$) is the area of overlap between $R_{ij}$ and this active encounter triangle:
+   $$W_{ij} = \iint_{R_{ij}} \mathbf{1}_{\{\tau_B - t \ge T_N\}} \, dt \, d\tau_B$$
+   Defining $F(x) = \frac{1}{2}\max(0, x)^2$, $W_{ij}$ evaluates directly in closed form:
+   $$W_{ij} = F(t_{B,i}^{\text{end}} - t_{A,j}^{\text{start}} - T_N) - F(t_{B,i}^{\text{end}} - t_{A,j}^{\text{end}} - T_N) - F(t_{B,i}^{\text{start}} - t_{A,j}^{\text{start}} - T_N) + F(t_{B,i}^{\text{start}} - t_{A,j}^{\text{end}} - T_N)$$
+
+3. **Normalized regime weights:**
+   The total active overlap area is $W_{\text{total}} = \sum_{i=1}^N \sum_{j=1}^M W_{ij} = \frac{1}{2}(T_B - T_N)^2$ (for $0 \le T_N < T_B$, and $0$ for $T_N \ge T_B$). The normalized weight for regime $(i, j)$ is:
+   $$w_{ij} = \frac{W_{ij}}{W_{\text{total}}} = \frac{W_{ij}}{\frac{1}{2}(T_B - T_N)^2}, \qquad \sum_{i=1}^N \sum_{j=1}^M w_{ij} = 1$$
+   [See derivation.](./derivations.md#flight-phase-interaction-weights)
 
 4. **Weighted overall collision rate:**
-   The total annual collision rate is the probability-weighted sum of the collision rates across all $N \times M$ regimes:
+   The total annual collision rate is the weighted sum across all regimes:
    $$\mathbb{E}[N_{\text{collisions,annual}}] = \sum_{i=1}^N \sum_{j=1}^M w_{ij} \, \mathbb{E}[N_{\text{collisions,annual}}^{(i,j)}]$$
+   where each $\mathbb{E}[N_{\text{collisions,annual}}^{(i,j)}]$ is computed using regime $(i, j)$ kinematics and combined cross-sectional area $A_{x,ij}$.
 
 #### Example: Segmented delivery flight vs. cruising DFR flight
 
 Suppose a delivery flight lasts $T_B = 6\text{ minutes}$ ($360\text{ s}$) with three phases:
-- **Phase 1 (Climb in place):** Ascends $250\text{ ft}$ ($76.2\text{ m}$) at $3\text{ m/s}$. Duration $= 25.4\text{ s} \implies w_{B,1} \approx 7.0\%$.
-- **Phase 2 (Cruise):** Cruises at $60\text{ mph}$ with $H_B = 100\text{ ft}$ and $F_B = 2 / (6\text{ min})$ for $296.5\text{ s} \implies w_{B,2} \approx 82.4\%$.
-- **Phase 3 (Descent in place):** Descends $250\text{ ft}$ ($76.2\text{ m}$) at $2\text{ m/s}$. Duration $= 38.1\text{ s} \implies w_{B,3} \approx 10.6\%$.
+- **Phase 1 (Climb in place):** $[0\text{ s}, 25.4\text{ s}]$ (ascends $250\text{ ft}$ at $3\text{ m/s}$)
+- **Phase 2 (Cruise):** $[25.4\text{ s}, 321.9\text{ s}]$ ($60\text{ mph}$, $H_B = 100\text{ ft}$, $F_B = 2 / 6\text{ min}$)
+- **Phase 3 (Descent in place):** $[321.9\text{ s}, 360.0\text{ s}]$ (descends $250\text{ ft}$ at $2\text{ m/s}$)
 
-If the DFR aircraft is assumed to cruise/loiter throughout its flight ($M = 1$, $w_{A,1} = 1.0$), there are $3 \times 1 = 3$ interaction regimes:
-- **Regime (1, 1):** Delivery climbing in place ($3\text{ m/s}$) + DFR cruising ($w_{1,1} \approx 0.070$)
-- **Regime (2, 1):** Delivery cruising ($60\text{ mph}$) + DFR cruising ($w_{2,1} \approx 0.824$)
-- **Regime (3, 1):** Delivery descending in place ($2\text{ m/s}$) + DFR cruising ($w_{3,1} \approx 0.106$)
+and the DFR aircraft cruises throughout its flight ($T_A = 60\text{ min}$, $M = 1$):
 
-The model calculates the collision rate for each regime using its respective kinematics and $A_x$, then sums them weighted by $w_{ij}$.
+- **With 2 minutes notice ($T_N = 120\text{ s}$):**
+  $W_{\text{total}} = \frac{1}{2}(360 - 120)^2 = 28{,}800\text{ s}^2$.
+  - **Regime (1, 1) — Delivery Climb + DFR Cruise:** $w_{1,1} = 0.0\%$ (all airborne delivery drones have already passed climb before DFR launch).
+  - **Regime (2, 1) — Delivery Cruise + DFR Cruise:** $w_{2,1} \approx 70.8\%$.
+  - **Regime (3, 1) — Delivery Descent + DFR Cruise:** $w_{3,1} \approx 29.2\%$.
+
+- **With no notice ($T_N = 0\text{ s}$):**
+  $W_{\text{total}} = \frac{1}{2}(360)^2 = 64{,}800\text{ s}^2$.
+  - **Regime (1, 1) — Delivery Climb + DFR Cruise:** $w_{1,1} = \frac{\frac{1}{2}(25.4)^2}{64{,}800} \approx 0.50\%$ (down from $7.0\%$ under duration-only weighting).
+  - **Regime (2, 1) — Delivery Cruise + DFR Cruise:** $w_{2,1} \approx 79.5\%$.
+  - **Regime (3, 1) — Delivery Descent + DFR Cruise:** $w_{3,1} = \frac{\frac{1}{2}(360^2 - 321.9^2)}{64{,}800} \approx 20.05\%$ (nearly double its $10.6\%$ time fraction).
 
 ## Model: relative velocity
 
