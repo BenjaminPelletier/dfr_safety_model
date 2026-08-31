@@ -301,7 +301,9 @@ To account for this operational rule, the model computes the fraction of deliver
 
 $$f_{\text{strategic}} = \frac{H(T_A + T_N) - H(T_N)}{T_A T_B}$$
 
-where $H(u) = \int_0^u \min(T_B, \max(0, s)) \, ds = \begin{cases} 0, & u \le 0 \\ \frac{1}{2} u^2, & 0 < u < T_B \\ T_B u - \frac{1}{2} T_B^2, & u \ge T_B \end{cases}$.
+where
+
+$$H(u) = \int_0^u \min(T_B, \max(0, s)) \, ds = \begin{cases} 0, & u \le 0 \\ \frac{1}{2} u^2, & 0 < u < T_B \\ T_B u - \frac{1}{2} T_B^2, & u \ge T_B \end{cases}$$
 
 When all airborne delivery flights clear before the DFR mission ends ($T_A + T_N \ge T_B$), this evaluates directly to:
 
