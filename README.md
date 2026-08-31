@@ -16,7 +16,7 @@ To use this model for two aircraft, the approximations that the birds are small 
 
 ## Absolute risk estimation
 
-The flow chart below describes how an absolute risk (in units of expected collisions between a DFR drone and a delivery drone per year) can be estimated from information/assumptions about the characteristics of the two types of operations using the model summarized above.
+The flow chart below describes how an absolute risk (in units of expected collisions between a DFR drone and a delivery drone per year) can be estimated from information/assumptions about the characteristics of the two types of operations using the model summarized above.  See viewing note below.
 
 ```mermaid
 flowchart
@@ -92,6 +92,7 @@ flowchart
   DFRNotice --> StrategicMitigationFractionFormula
   DFRAnnualFlightQuantity --> AnnualRiskFormula
 ```
+_Viewing note: GitHub [does not render math properly in Mermaid diagrams](https://github.com/orgs/community/discussions/149217).  The above flowchart can be viewed much more effectively by clicking the copy icon in the upper right corner, then pasting the content into [mermaid.live](https://mermaid.live)._
 
 ### Input parameters
 
