@@ -793,35 +793,140 @@
         </div>
       </div>
 
-      <!-- Geometry Volume Calculator Toggle -->
-      <div>
-        <span class="details-toggle" id="toggleGeomCalc">📐 Homogenous Operations in a Cylinder ▼</span>
-        <div id="geomCalcPanel" style="display: none; margin-top: 10px; padding: 12px; background: var(--bg-card-alt); border-radius: var(--radius-sm);">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="input_rops">Ops Radius <span class="symbol">R<sub>ops</sub></span></label>
-              <div class="input-with-unit">
-                <input type="text" id="input_rops" value="5">
-                <select id="unit_rops">
-                  <option value="km" selected>km</option>
-                  <option value="m">m</option>
-                  <option value="mi">mi</option>
-                  <option value="NM">NM</option>
-                </select>
+      <!-- Calculators Section -->
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <!-- Geometry Volume Calculator Toggle -->
+        <div>
+          <span class="details-toggle" id="toggleGeomCalc">📐 Homogenous Operations in a Cylinder ▼</span>
+          <div id="geomCalcPanel" style="display: none; margin-top: 8px; padding: 12px; background: var(--bg-card-alt); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="input_rops">Ops Radius <span class="symbol">R<sub>ops</sub></span></label>
+                <div class="input-with-unit" id="container_rops">
+                  <input type="text" id="input_rops" value="5">
+                  <select id="unit_rops">
+                    <option value="km" selected>km</option>
+                    <option value="m">m</option>
+                    <option value="mi">mi</option>
+                    <option value="NM">NM</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="input_hops">Ops Altitude Range <span class="symbol">H<sub>ops</sub></span></label>
+                <div class="input-with-unit" id="container_hops">
+                  <input type="text" id="input_hops" value="350">
+                  <select id="unit_hops">
+                    <option value="ft" selected>ft</option>
+                    <option value="m">m</option>
+                  </select>
+                </div>
               </div>
             </div>
-            <div class="form-group">
-              <label for="input_hops">Ops Altitude Range <span class="symbol">H<sub>ops</sub></span></label>
-              <div class="input-with-unit">
-                <input type="text" id="input_hops" value="350">
-                <select id="unit_hops">
-                  <option value="ft" selected>ft</option>
-                  <option value="m">m</option>
-                </select>
+            <div class="helper-text" style="margin-top: 6px;">Volume V<sub>ops</sub> = π · R<sub>ops</sub>² · H<sub>ops</sub> (automatically synchronized)</div>
+          </div>
+        </div>
+
+        <!-- In-and-Back Operations Volume Calculator Toggle -->
+        <div>
+          <span class="details-toggle" id="toggleIabCalc">🔄 In-and-Back Operations ▼</span>
+          <div id="iabCalcPanel" style="display: none; margin-top: 8px; padding: 14px; background: var(--bg-card-alt); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start;">
+              <!-- Inputs Column -->
+              <div>
+                <div class="form-grid" style="grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px;">
+                  <div class="form-group">
+                    <label for="input_iab_rdfr">DFR Radius <span class="symbol">R<sub>dfr</sub></span></label>
+                    <div class="input-with-unit" id="container_iab_rdfr">
+                      <input type="text" id="input_iab_rdfr" value="1">
+                      <select id="unit_iab_rdfr">
+                        <option value="km" selected>km</option>
+                        <option value="m">m</option>
+                        <option value="mi">mi</option>
+                        <option value="NM">NM</option>
+                        <option value="ft">ft</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="input_iab_dhub">DFR Hub Distance <span class="symbol">D<sub>hub</sub></span></label>
+                    <div class="input-with-unit" id="container_iab_dhub">
+                      <input type="text" id="input_iab_dhub" value="2">
+                      <select id="unit_iab_dhub">
+                        <option value="km" selected>km</option>
+                        <option value="m">m</option>
+                        <option value="mi">mi</option>
+                        <option value="NM">NM</option>
+                        <option value="ft">ft</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="input_iab_rops">Ops Radius <span class="symbol">R<sub>ops</sub></span></label>
+                    <div class="input-with-unit" id="container_iab_rops">
+                      <input type="text" id="input_iab_rops" value="5">
+                      <select id="unit_iab_rops">
+                        <option value="km" selected>km</option>
+                        <option value="m">m</option>
+                        <option value="mi">mi</option>
+                        <option value="NM">NM</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="input_iab_hops">Ops Altitude Range <span class="symbol">H<sub>ops</sub></span></label>
+                    <div class="input-with-unit" id="container_iab_hops">
+                      <input type="text" id="input_iab_hops" value="350">
+                      <select id="unit_iab_hops">
+                        <option value="ft" selected>ft</option>
+                        <option value="m">m</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="input_iab_tdel">Delivery Time <span class="symbol">t<sub>del</sub></span></label>
+                    <div class="input-with-unit" id="container_iab_tdel">
+                      <input type="text" id="input_iab_tdel" value="8">
+                      <select id="unit_iab_tdel">
+                        <option value="%" selected>%</option>
+                        <option value="s">s</option>
+                        <option value="min">min</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="input_iab_ttol">Takeoff/Landing Time <span class="symbol">t<sub>tol</sub></span></label>
+                    <div class="input-with-unit" id="container_iab_ttol">
+                      <input type="text" id="input_iab_ttol" value="10">
+                      <select id="unit_iab_ttol">
+                        <option value="%" selected>%</option>
+                        <option value="s">s</option>
+                        <option value="min">min</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Computed Info / Validation Banner -->
+                <div id="iabStatusBanner" style="margin-top: 12px; padding: 10px 12px; background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.8rem;">
+                  <!-- Dynamically rendered -->
+                </div>
+              </div>
+
+              <!-- Visualization Column -->
+              <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: #090d16; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px;">
+                <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">Airspace Geometry Visualization</div>
+                <svg id="iabGeometrySvg" viewBox="0 0 280 280" style="width: 100%; max-width: 260px; height: 260px; display: block;">
+                  <!-- Dynamically rendered -->
+                </svg>
               </div>
             </div>
           </div>
-          <div class="helper-text" style="margin-top: 6px;">Volume V<sub>ops</sub> = π · R<sub>ops</sub>² · H<sub>ops</sub> (automatically synchronized)</div>
         </div>
       </div>
     </div>
@@ -1020,7 +1125,8 @@
     frequency: { 'minutes/cycle': 'minutes/cycle', 'min/cycle': 'minutes/cycle', 'mins/cycle': 'minutes/cycle', 'minute/cycle': 'minutes/cycle', 'm/cycle': 'minutes/cycle', 'cycles/min': 1.0 / 60.0, 'cycle/min': 1.0 / 60.0, 'cycles/minute': 1.0 / 60.0, '1/min': 1.0 / 60.0, '/min': 1.0 / 60.0, 'cycles/hr': 1.0 / 3600.0, '1/hr': 1.0 / 3600.0, '/hr': 1.0 / 3600.0 },
     rate: { 'flights/s': 1.0, '/s': 1.0, 'flights/min': 1.0 / 60.0, '/min': 1.0 / 60.0, 'flights/hr': 1.0 / 3600.0, '/hr': 1.0 / 3600.0, 'flights/day': 1.0 / 86400.0, '/day': 1.0 / 86400.0, 'flights/yr': 1.0 / (365.0 * 86400.0), 'flights/year': 1.0 / (365.0 * 86400.0), '/yr': 1.0 / (365.0 * 86400.0), '/year': 1.0 / (365.0 * 86400.0) },
     volume: { 'm3': 1.0, 'm^3': 1.0, 'km3': 1e9, 'km^3': 1e9, 'ft3': Math.pow(0.3048, 3), 'ft^3': Math.pow(0.3048, 3), 'NM3': Math.pow(1852.0, 3), 'NM^3': Math.pow(1852.0, 3), 'mi3': Math.pow(1609.344, 3), 'mi^3': Math.pow(1609.344, 3) },
-    area: { 'm2': 1.0, 'm^2': 1.0, 'ft2': Math.pow(0.3048, 2), 'ft^2': Math.pow(0.3048, 2), 'cm2': 1e-4, 'cm^2': 1e-4, 'in2': Math.pow(0.0254, 2), 'in^2': Math.pow(0.0254, 2) }
+    area: { 'm2': 1.0, 'm^2': 1.0, 'ft2': Math.pow(0.3048, 2), 'ft^2': Math.pow(0.3048, 2), 'cm2': 1e-4, 'cm^2': 1e-4, 'in2': Math.pow(0.0254, 2), 'in^2': Math.pow(0.0254, 2) },
+    fraction: { '%': 0.01, 'percent': 0.01, 'pct': 0.01, '': 1.0, 'frac': 1.0, 'ratio': 1.0, 's': 'time_tb', 'sec': 'time_tb', 'second': 'time_tb', 'seconds': 'time_tb', 'min': 'time_tb', 'mins': 'time_tb', 'minute': 'time_tb', 'minutes': 'time_tb' }
   };
 
   function isMinutesPerCycleUnit(unit) {
@@ -1045,7 +1151,7 @@
       }
     }
 
-    const match = str.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*([a-zA-Z0-9_\^\/]*)$/);
+    const match = str.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*([a-zA-Z0-9_\^\/%]*)$/);
     if (!match) {
       const parsedFloat = parseFloat(str);
       if (!isNaN(parsedFloat) && isFinite(parsedFloat)) {
@@ -1072,6 +1178,13 @@
   }
 
   function convertToSi(value, unit, category) {
+    if (category === 'fraction') {
+      if (!unit || unit === '%' || unit === 'percent' || unit === 'pct') return value * 0.01;
+      const tb = (typeof state !== 'undefined' && state && state.universal && state.universal.tb > 0) ? state.universal.tb : 360.0;
+      if (unit === 's' || unit === 'sec' || unit === 'second' || unit === 'seconds') return value / tb;
+      if (unit === 'min' || unit === 'mins' || unit === 'minute' || unit === 'minutes') return (value * 60.0) / tb;
+      return value;
+    }
     if (category === 'frequency') {
       if (isMinutesPerCycleUnit(unit)) {
         return value > 0 ? 1.0 / (value * 60.0) : 0;
@@ -1091,6 +1204,13 @@
   }
 
   function convertFromSi(siValue, unit, category) {
+    if (category === 'fraction') {
+      if (!unit || unit === '%' || unit === 'percent' || unit === 'pct') return siValue * 100.0;
+      const tb = (typeof state !== 'undefined' && state && state.universal && state.universal.tb > 0) ? state.universal.tb : 360.0;
+      if (unit === 's' || unit === 'sec' || unit === 'second' || unit === 'seconds') return siValue * tb;
+      if (unit === 'min' || unit === 'mins' || unit === 'minute' || unit === 'minutes') return (siValue * tb) / 60.0;
+      return siValue;
+    }
     if (category === 'frequency') {
       if (isMinutesPerCycleUnit(unit)) {
         return siValue > 0 ? 1.0 / (siValue * 60.0) : 0;
@@ -1202,6 +1322,20 @@
         hops: 350.0 * 0.3048,
         hops_unit: 'ft'
       },
+      iab: {
+        rdfr: 1000.0,
+        rdfr_unit: 'km',
+        dhub: 2000.0,
+        dhub_unit: 'km',
+        rops: 5000.0,
+        rops_unit: 'km',
+        hops: 350.0 * 0.3048,
+        hops_unit: 'ft',
+        tdel: 0.08,
+        tdel_unit: '%',
+        ttol: 0.10,
+        ttol_unit: '%'
+      },
       deliveryPhases: [
         {
           id: 'del_1',
@@ -1281,6 +1415,20 @@
           rops_unit: 'mi',
           hops: H_m,
           hops_unit: 'ft'
+        },
+        iab: {
+          rdfr: 1.0 * 1609.344,
+          rdfr_unit: 'mi',
+          dhub: 2.0 * 1609.344,
+          dhub_unit: 'mi',
+          rops: R_m,
+          rops_unit: 'mi',
+          hops: H_m,
+          hops_unit: 'ft',
+          tdel: 0.08,
+          tdel_unit: '%',
+          ttol: 0.10,
+          ttol_unit: '%'
         },
         deliveryPhases: [
           {
@@ -1541,6 +1689,232 @@
       collisionIntervalYears,
       collisionsPerMillionDfr
     };
+  }
+
+  // --- IN-AND-BACK OPERATIONS CALCULATOR ENGINE ---
+  function computeInAndBack(iab) {
+    if (!iab) return { valid: false, reason: 'No In-and-Back state provided.' };
+
+    const Rdfr = iab.rdfr !== undefined ? iab.rdfr : 1000.0;
+    const D = iab.dhub !== undefined ? iab.dhub : 2000.0;
+    const Rops = iab.rops !== undefined ? iab.rops : 5000.0;
+    const Hops = iab.hops !== undefined ? iab.hops : (350.0 * 0.3048);
+    const fdel = iab.tdel !== undefined ? iab.tdel : 0.08;
+    const ftol = iab.ttol !== undefined ? iab.ttol : 0.10;
+
+    if (Rops <= 0 || Rdfr <= 0 || Hops <= 0 || D < 0 || fdel < 0 || ftol < 0 || (fdel + ftol) > 1.0) {
+      return { valid: false, reason: 'Inputs must be positive and total non-transit time cannot exceed 100%.' };
+    }
+
+    if (D + Rdfr > Rops + 1e-6) {
+      return {
+        valid: false,
+        isOutOfBounds: true,
+        reason: `DFR Hub Distance (${formatCleanNumber(convertFromSi(D, iab.dhub_unit || 'km', 'distance'))} ${iab.dhub_unit || 'km'}) + DFR Radius (${formatCleanNumber(convertFromSi(Rdfr, iab.rdfr_unit || 'km', 'distance'))} ${iab.rdfr_unit || 'km'}) exceeds Ops Radius (${formatCleanNumber(convertFromSi(Rops, iab.rops_unit || 'km', 'distance'))} ${iab.rops_unit || 'km'}). The DFR circle must be contained within the Ops circle.`
+      };
+    }
+
+    const ftransit = Math.max(0.0, 1.0 - ftol - fdel);
+    const ftol_dfr = (D < Rdfr) ? ftol : 0.0;
+    const fdel_dfr = fdel * Math.pow(Rdfr / Rops, 2);
+
+    let I = 0.0;
+    if (D === 0) {
+      I = 2.0 * Math.PI * (Rops * Rops * Rdfr - (Math.pow(Rdfr, 3) / 3.0));
+    } else {
+      const N = 64;
+      const dr = Rdfr / N;
+      for (let i = 0; i < N; i++) {
+        const rp = (i + 0.5) * dr;
+        let k = (2.0 * Math.sqrt(D * rp)) / (D + rp);
+        k = Math.min(k, 1.0 - 1e-12);
+        const { K, E } = agmElliptic(k);
+        const val = rp * ((4.0 * Rops * Rops / (D + rp)) * K - 4.0 * (D + rp) * E);
+        I += val * dr;
+      }
+    }
+
+    const ftransit_dfr = ftransit * (3.0 / (4.0 * Math.PI * Math.pow(Rops, 3))) * I;
+    const fdfr = ftol_dfr + fdel_dfr + ftransit_dfr;
+
+    const Vdfr = Math.PI * Math.pow(Rdfr, 2) * Hops;
+    const Vops = (fdfr > 0) ? Vdfr / fdfr : Infinity;
+
+    return {
+      valid: true,
+      Rdfr,
+      D,
+      Rops,
+      Hops,
+      ftol,
+      fdel,
+      ftransit,
+      ftol_dfr,
+      fdel_dfr,
+      ftransit_dfr,
+      fdfr,
+      Vdfr,
+      Vops
+    };
+  }
+
+  function renderIabVisualizer(calcResult) {
+    const svg = document.getElementById('iabGeometrySvg');
+    const banner = document.getElementById('iabStatusBanner');
+    if (!svg || !banner) return;
+
+    const iab = state.iab || getDefaultState().iab;
+    const Rdfr = iab.rdfr;
+    const D = iab.dhub;
+    const Rops = iab.rops;
+
+    const isOutOfBounds = (calcResult && calcResult.isOutOfBounds) || (D + Rdfr > Rops + 1e-6);
+
+    const cx = 140;
+    const cy = 140;
+    const maxR = 108;
+
+    const denom = Math.max(Rops, D + Rdfr, 1e-3);
+    const S = maxR / denom;
+
+    const r_ops_px = Math.max(5, Rops * S);
+    const r_dfr_px = Math.max(3, Rdfr * S);
+    const d_px = D * S;
+    const cy_dfr = cy - d_px;
+
+    const dfrStroke = isOutOfBounds ? '#ef4444' : '#f43f5e';
+    const dfrFill = isOutOfBounds ? 'rgba(239, 68, 68, 0.25)' : 'rgba(244, 63, 94, 0.16)';
+    const dfrDash = isOutOfBounds ? 'stroke-dasharray="4,3"' : '';
+
+    const ropsDisp = `${formatCleanNumber(convertFromSi(Rops, iab.rops_unit || 'km', 'distance'))} ${iab.rops_unit || 'km'}`;
+    const rdfrDisp = `${formatCleanNumber(convertFromSi(Rdfr, iab.rdfr_unit || 'km', 'distance'))} ${iab.rdfr_unit || 'km'}`;
+    const dhubDisp = `${formatCleanNumber(convertFromSi(D, iab.dhub_unit || 'km', 'distance'))} ${iab.dhub_unit || 'km'}`;
+
+    let svgContent = `
+      <!-- Compass / North Indicator -->
+      <text x="265" y="20" text-anchor="end" fill="#64748b" font-size="11" font-weight="700">↑ N</text>
+
+      <!-- Ops Circle -->
+      <circle cx="${cx}" cy="${cy}" r="${r_ops_px}" fill="rgba(56, 189, 248, 0.06)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5,3" />
+      <text x="${cx}" y="${Math.min(272, cy + r_ops_px + 13)}" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-weight="600">Ops Circle (${ropsDisp})</text>
+
+      <!-- Hub Marker -->
+      <circle cx="${cx}" cy="${cy}" r="3.5" fill="#38bdf8" />
+      <text x="${cx + 6}" y="${cy + 3}" fill="#94a3b8" font-size="9" font-weight="700">Hub (0,0)</text>
+    `;
+
+    if (D > 0) {
+      svgContent += `
+        <!-- Distance Line from Hub to DFR Center -->
+        <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy_dfr}" stroke="${dfrStroke}" stroke-width="1.5" stroke-dasharray="3,3" />
+        <text x="${cx + 5}" y="${(cy + cy_dfr) / 2 + 3}" fill="${dfrStroke}" font-size="8.5" font-family="var(--font-mono)">D = ${dhubDisp}</text>
+      `;
+    }
+
+    svgContent += `
+      <!-- DFR Circle (North of Hub) -->
+      <circle cx="${cx}" cy="${cy_dfr}" r="${r_dfr_px}" fill="${dfrFill}" stroke="${dfrStroke}" stroke-width="2" ${dfrDash} />
+      <circle cx="${cx}" cy="${cy_dfr}" r="3" fill="${dfrStroke}" />
+      <text x="${cx}" y="${Math.max(16, cy_dfr - r_dfr_px - 4)}" text-anchor="middle" fill="${dfrStroke}" font-size="9.5" font-weight="700">DFR (${rdfrDisp})</text>
+    `;
+
+    if (isOutOfBounds) {
+      svgContent += `
+        <!-- Warning Badge on SVG -->
+        <rect x="20" y="8" width="240" height="22" rx="4" fill="rgba(239, 68, 68, 0.9)" />
+        <text x="140" y="23" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">⚠️ DFR Circle Outside Ops Circle</text>
+      `;
+    }
+
+    svg.innerHTML = svgContent;
+
+    // Render Banner
+    if (calcResult && calcResult.valid) {
+      const vopsUnit = (state && state.universal && state.universal.vops_unit) ? state.universal.vops_unit : 'm3';
+      const vopsFormatted = formatCleanNumber(convertFromSi(calcResult.Vops, vopsUnit, 'volume'));
+      banner.innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;">
+            <span style="color: var(--text-muted); font-weight: 600;">Effective Volume V<sub>ops</sub>:</span>
+            <strong style="color: var(--text-accent); font-family: var(--font-mono); font-size: 0.95rem;">${vopsFormatted} ${vopsUnit}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;">
+            <span style="color: var(--text-muted); font-weight: 600;">Time in DFR Area (f<sub>dfr</sub>):</span>
+            <strong style="color: var(--accent-green); font-family: var(--font-mono);">${(calcResult.fdfr * 100).toFixed(2)}%</strong>
+          </div>
+          <div style="font-size: 0.72rem; color: var(--text-muted);">
+            Breakdown: Transit <strong>${(calcResult.ftransit_dfr * 100).toFixed(2)}%</strong> · Delivery <strong>${(calcResult.fdel_dfr * 100).toFixed(2)}%</strong> · Hub <strong>${(calcResult.ftol_dfr * 100).toFixed(2)}%</strong>
+          </div>
+          <div style="font-size: 0.72rem; color: #38bdf8; margin-top: 2px;">
+            ✓ Operational Volume (V<sub>ops</sub>) populated
+          </div>
+        </div>
+      `;
+    } else {
+      const reason = (calcResult && calcResult.reason) || 'Invalid parameters';
+      banner.innerHTML = `
+        <div style="color: var(--accent-red); display: flex; flex-direction: column; gap: 4px;">
+          <div style="font-weight: 700; display: flex; align-items: center; gap: 6px;">
+            <span>⚠️ Invalid Configuration</span>
+          </div>
+          <div style="font-size: 0.75rem; line-height: 1.4;">
+            ${reason}
+          </div>
+          <div style="font-size: 0.72rem; color: #fca5a5;">
+            Values where DFR Hub Distance + DFR Radius &gt; Ops Radius are invalid.
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function updateInAndBackCalc(shouldSyncVops) {
+    if (!state.iab) state.iab = getDefaultState().iab;
+    const calcResult = computeInAndBack(state.iab);
+
+    const cRdfr = document.getElementById('container_iab_rdfr');
+    const cDhub = document.getElementById('container_iab_dhub');
+    const cRops = document.getElementById('container_iab_rops');
+
+    if (calcResult.valid) {
+      if (cRdfr) cRdfr.classList.remove('is-invalid');
+      if (cDhub) cDhub.classList.remove('is-invalid');
+      if (cRops) cRops.classList.remove('is-invalid');
+
+      if (shouldSyncVops !== false) {
+        state.universal.vops = calcResult.Vops;
+        state.universal.rops = state.iab.rops;
+        state.universal.hops = state.iab.hops;
+
+        const vopsInput = document.getElementById('input_vops');
+        const vopsUnit = document.getElementById('unit_vops');
+        if (vopsInput && document.activeElement !== vopsInput) {
+          vopsInput.value = formatCleanNumber(convertFromSi(state.universal.vops, vopsUnit ? vopsUnit.value : 'm3', 'volume'));
+        }
+
+        const ropsInput = document.getElementById('input_rops');
+        const ropsUnit = document.getElementById('unit_rops');
+        if (ropsInput && document.activeElement !== ropsInput) {
+          ropsInput.value = formatCleanNumber(convertFromSi(state.universal.rops, ropsUnit ? ropsUnit.value : 'km', 'distance'));
+        }
+
+        const hopsInput = document.getElementById('input_hops');
+        const hopsUnit = document.getElementById('unit_hops');
+        if (hopsInput && document.activeElement !== hopsInput) {
+          hopsInput.value = formatCleanNumber(convertFromSi(state.universal.hops, hopsUnit ? hopsUnit.value : 'ft', 'distance'));
+        }
+
+        updateOutputsOnly();
+      }
+    } else {
+      if (calcResult.isOutOfBounds) {
+        if (cRdfr) cRdfr.classList.add('is-invalid');
+        if (cDhub) cDhub.classList.add('is-invalid');
+        if (cRops) cRops.classList.add('is-invalid');
+      }
+    }
+
+    renderIabVisualizer(calcResult);
   }
 
   // --- FAST IN-PLACE UI UPDATER ---
@@ -2094,10 +2468,17 @@
       getSi: () => state.universal.rops,
       setSi: (si) => {
         state.universal.rops = si;
+        if (!state.iab) state.iab = getDefaultState().iab;
+        state.iab.rops = si;
+        const iabRopsEl = document.getElementById('input_iab_rops');
+        if (iabRopsEl && document.activeElement !== iabRopsEl) {
+          iabRopsEl.value = formatCleanNumber(convertFromSi(si, document.getElementById('unit_iab_rops').value, 'distance'));
+        }
         state.universal.vops = Math.PI * Math.pow(si, 2) * (state.universal.hops || (350 * 0.3048));
         if (vopsInput && document.activeElement !== vopsInput) {
           vopsInput.value = formatCleanNumber(convertFromSi(state.universal.vops, vopsUnit.value, 'volume'));
         }
+        updateInAndBackCalc(false);
       }
     });
 
@@ -2108,11 +2489,123 @@
       getSi: () => state.universal.hops,
       setSi: (si) => {
         state.universal.hops = si;
+        if (!state.iab) state.iab = getDefaultState().iab;
+        state.iab.hops = si;
+        const iabHopsEl = document.getElementById('input_iab_hops');
+        if (iabHopsEl && document.activeElement !== iabHopsEl) {
+          iabHopsEl.value = formatCleanNumber(convertFromSi(si, document.getElementById('unit_iab_hops').value, 'distance'));
+        }
         state.universal.vops = Math.PI * Math.pow(state.universal.rops || 5000, 2) * si;
         if (vopsInput && document.activeElement !== vopsInput) {
           vopsInput.value = formatCleanNumber(convertFromSi(state.universal.vops, vopsUnit.value, 'volume'));
         }
+        updateInAndBackCalc(false);
       }
+    });
+
+    // In-and-Back Operations Calculator Input Bindings
+    if (!state.iab) state.iab = getDefaultState().iab;
+
+    const iabRdfrInput = document.getElementById('input_iab_rdfr');
+    const iabRdfrUnit = document.getElementById('unit_iab_rdfr');
+    bindInputControl(iabRdfrInput, {
+      category: 'distance',
+      unitElement: iabRdfrUnit,
+      min: 1.0,
+      getSi: () => state.iab.rdfr,
+      setSi: (si) => {
+        state.iab.rdfr = si;
+        updateInAndBackCalc(true);
+      },
+      setUnit: (u) => { state.iab.rdfr_unit = u; }
+    });
+
+    const iabDhubInput = document.getElementById('input_iab_dhub');
+    const iabDhubUnit = document.getElementById('unit_iab_dhub');
+    bindInputControl(iabDhubInput, {
+      category: 'distance',
+      unitElement: iabDhubUnit,
+      min: 0.0,
+      getSi: () => state.iab.dhub,
+      setSi: (si) => {
+        state.iab.dhub = si;
+        updateInAndBackCalc(true);
+      },
+      setUnit: (u) => { state.iab.dhub_unit = u; }
+    });
+
+    const iabRopsInput = document.getElementById('input_iab_rops');
+    const iabRopsUnit = document.getElementById('unit_iab_rops');
+    bindInputControl(iabRopsInput, {
+      category: 'distance',
+      unitElement: iabRopsUnit,
+      min: 1.0,
+      getSi: () => state.iab.rops,
+      setSi: (si) => {
+        state.iab.rops = si;
+        state.universal.rops = si;
+        const ropsEl = document.getElementById('input_rops');
+        if (ropsEl && document.activeElement !== ropsEl) {
+          ropsEl.value = formatCleanNumber(convertFromSi(si, document.getElementById('unit_rops').value, 'distance'));
+        }
+        updateInAndBackCalc(true);
+      },
+      setUnit: (u) => {
+        state.iab.rops_unit = u;
+        state.universal.rops_unit = u;
+      }
+    });
+
+    const iabHopsInput = document.getElementById('input_iab_hops');
+    const iabHopsUnit = document.getElementById('unit_iab_hops');
+    bindInputControl(iabHopsInput, {
+      category: 'distance',
+      unitElement: iabHopsUnit,
+      min: 1.0,
+      getSi: () => state.iab.hops,
+      setSi: (si) => {
+        state.iab.hops = si;
+        state.universal.hops = si;
+        const hopsEl = document.getElementById('input_hops');
+        if (hopsEl && document.activeElement !== hopsEl) {
+          hopsEl.value = formatCleanNumber(convertFromSi(si, document.getElementById('unit_hops').value, 'distance'));
+        }
+        updateInAndBackCalc(true);
+      },
+      setUnit: (u) => {
+        state.iab.hops_unit = u;
+        state.universal.hops_unit = u;
+      }
+    });
+
+    const iabTdelInput = document.getElementById('input_iab_tdel');
+    const iabTdelUnit = document.getElementById('unit_iab_tdel');
+    bindInputControl(iabTdelInput, {
+      category: 'fraction',
+      unitElement: iabTdelUnit,
+      min: 0.0,
+      max: 1.0,
+      getSi: () => state.iab.tdel,
+      setSi: (si) => {
+        state.iab.tdel = si;
+        updateInAndBackCalc(true);
+      },
+      setUnit: (u) => { state.iab.tdel_unit = u; }
+    });
+
+    const iabTtolInput = document.getElementById('input_iab_ttol');
+    const iabTtolUnit = document.getElementById('unit_iab_ttol');
+    bindInputControl(iabTtolInput, {
+      category: 'fraction',
+      unitElement: iabTtolUnit,
+      min: 0.0,
+      max: 1.0,
+      getSi: () => state.iab.ttol,
+      setSi: (si) => {
+        state.iab.ttol = si;
+        updateInAndBackCalc(true);
+      },
+      setUnit: (u) => { state.iab.ttol_unit = u; }
     });
   }
 
@@ -2126,6 +2619,14 @@
     if (state.universal.rops_unit && document.getElementById('unit_rops')) document.getElementById('unit_rops').value = state.universal.rops_unit;
     if (state.universal.hops_unit && document.getElementById('unit_hops')) document.getElementById('unit_hops').value = state.universal.hops_unit;
 
+    if (!state.iab) state.iab = getDefaultState().iab;
+    if (state.iab.rdfr_unit && document.getElementById('unit_iab_rdfr')) document.getElementById('unit_iab_rdfr').value = state.iab.rdfr_unit;
+    if (state.iab.dhub_unit && document.getElementById('unit_iab_dhub')) document.getElementById('unit_iab_dhub').value = state.iab.dhub_unit;
+    if (state.iab.rops_unit && document.getElementById('unit_iab_rops')) document.getElementById('unit_iab_rops').value = state.iab.rops_unit;
+    if (state.iab.hops_unit && document.getElementById('unit_iab_hops')) document.getElementById('unit_iab_hops').value = state.iab.hops_unit;
+    if (state.iab.tdel_unit && document.getElementById('unit_iab_tdel')) document.getElementById('unit_iab_tdel').value = state.iab.tdel_unit;
+    if (state.iab.ttol_unit && document.getElementById('unit_iab_ttol')) document.getElementById('unit_iab_ttol').value = state.iab.ttol_unit;
+
     document.getElementById('input_tn').value = formatCleanNumber(convertFromSi(state.universal.tn, document.getElementById('unit_tn').value, 'time'));
     document.getElementById('input_ta').value = formatCleanNumber(convertFromSi(state.universal.ta, document.getElementById('unit_ta').value, 'time'));
     document.getElementById('input_ra').value = formatCleanNumber(convertFromSi(state.universal.ra, document.getElementById('unit_ra').value, 'rate'));
@@ -2134,6 +2635,15 @@
     document.getElementById('input_vops').value = formatCleanNumber(convertFromSi(state.universal.vops, document.getElementById('unit_vops').value, 'volume'));
     document.getElementById('input_rops').value = formatCleanNumber(convertFromSi(state.universal.rops, document.getElementById('unit_rops').value, 'distance'));
     document.getElementById('input_hops').value = formatCleanNumber(convertFromSi(state.universal.hops, document.getElementById('unit_hops').value, 'distance'));
+
+    if (document.getElementById('input_iab_rdfr')) document.getElementById('input_iab_rdfr').value = formatCleanNumber(convertFromSi(state.iab.rdfr, document.getElementById('unit_iab_rdfr').value, 'distance'));
+    if (document.getElementById('input_iab_dhub')) document.getElementById('input_iab_dhub').value = formatCleanNumber(convertFromSi(state.iab.dhub, document.getElementById('unit_iab_dhub').value, 'distance'));
+    if (document.getElementById('input_iab_rops')) document.getElementById('input_iab_rops').value = formatCleanNumber(convertFromSi(state.iab.rops, document.getElementById('unit_iab_rops').value, 'distance'));
+    if (document.getElementById('input_iab_hops')) document.getElementById('input_iab_hops').value = formatCleanNumber(convertFromSi(state.iab.hops, document.getElementById('unit_iab_hops').value, 'distance'));
+    if (document.getElementById('input_iab_tdel')) document.getElementById('input_iab_tdel').value = formatCleanNumber(convertFromSi(state.iab.tdel, document.getElementById('unit_iab_tdel').value, 'fraction'));
+    if (document.getElementById('input_iab_ttol')) document.getElementById('input_iab_ttol').value = formatCleanNumber(convertFromSi(state.iab.ttol, document.getElementById('unit_iab_ttol').value, 'fraction'));
+
+    updateInAndBackCalc(false);
   }
 
   // --- RENDER DYNAMIC PHASES ---
@@ -2464,6 +2974,15 @@
     params.set('rb', (s.universal.rb * 3600.0).toFixed(4) + '/hr');
     params.set('vops', s.universal.vops.toExponential(4));
 
+    if (s.iab) {
+      params.set('iab_rdfr', convertFromSi(s.iab.rdfr, s.iab.rdfr_unit || 'km', 'distance') + (s.iab.rdfr_unit || 'km'));
+      params.set('iab_dhub', convertFromSi(s.iab.dhub, s.iab.dhub_unit || 'km', 'distance') + (s.iab.dhub_unit || 'km'));
+      params.set('iab_rops', convertFromSi(s.iab.rops, s.iab.rops_unit || 'km', 'distance') + (s.iab.rops_unit || 'km'));
+      params.set('iab_hops', convertFromSi(s.iab.hops, s.iab.hops_unit || 'ft', 'distance') + (s.iab.hops_unit || 'ft'));
+      params.set('iab_tdel', (s.iab.tdel * 100).toFixed(2) + '%');
+      params.set('iab_ttol', (s.iab.ttol * 100).toFixed(2) + '%');
+    }
+
     const delEnc = s.deliveryPhases.map(p => {
       if (p.type === 'ascent_descent') {
         return `v:${p.direction}:${p.vz.toFixed(3)}:${p.dz.toFixed(2)}:${p.duration.toFixed(2)}`;
@@ -2534,6 +3053,31 @@
     if (params.has('vops')) {
       const p = parseFlexibleNumber(params.get('vops'), 'volume', 'm3');
       if (p.valid) newState.universal.vops = convertToSi(p.value, p.unit, 'volume');
+    }
+
+    if (params.has('iab_rdfr')) {
+      const p = parseFlexibleNumber(params.get('iab_rdfr'), 'distance', 'km');
+      if (p.valid) { newState.iab.rdfr = convertToSi(p.value, p.unit, 'distance'); newState.iab.rdfr_unit = p.unit; }
+    }
+    if (params.has('iab_dhub')) {
+      const p = parseFlexibleNumber(params.get('iab_dhub'), 'distance', 'km');
+      if (p.valid) { newState.iab.dhub = convertToSi(p.value, p.unit, 'distance'); newState.iab.dhub_unit = p.unit; }
+    }
+    if (params.has('iab_rops')) {
+      const p = parseFlexibleNumber(params.get('iab_rops'), 'distance', 'km');
+      if (p.valid) { newState.iab.rops = convertToSi(p.value, p.unit, 'distance'); newState.iab.rops_unit = p.unit; }
+    }
+    if (params.has('iab_hops')) {
+      const p = parseFlexibleNumber(params.get('iab_hops'), 'distance', 'ft');
+      if (p.valid) { newState.iab.hops = convertToSi(p.value, p.unit, 'distance'); newState.iab.hops_unit = p.unit; }
+    }
+    if (params.has('iab_tdel')) {
+      const p = parseFlexibleNumber(params.get('iab_tdel'), 'fraction', '%');
+      if (p.valid) { newState.iab.tdel = convertToSi(p.value, p.unit, 'fraction'); newState.iab.tdel_unit = p.unit; }
+    }
+    if (params.has('iab_ttol')) {
+      const p = parseFlexibleNumber(params.get('iab_ttol'), 'fraction', '%');
+      if (p.valid) { newState.iab.ttol = convertToSi(p.value, p.unit, 'fraction'); newState.iab.ttol_unit = p.unit; }
     }
 
     if (params.has('del_phases')) {
@@ -2690,6 +3234,20 @@
       geomPanel.style.display = isHidden ? 'block' : 'none';
       toggleGeom.textContent = isHidden ? '📐 Homogenous Operations in a Cylinder ▲' : '📐 Homogenous Operations in a Cylinder ▼';
     });
+
+    // In-and-Back Calculator Toggle
+    const toggleIab = document.getElementById('toggleIabCalc');
+    const iabPanel = document.getElementById('iabCalcPanel');
+    if (toggleIab && iabPanel) {
+      toggleIab.addEventListener('click', () => {
+        const isHidden = iabPanel.style.display === 'none';
+        iabPanel.style.display = isHidden ? 'block' : 'none';
+        toggleIab.textContent = isHidden ? '🔄 In-and-Back Operations ▲' : '🔄 In-and-Back Operations ▼';
+        if (isHidden) {
+          updateInAndBackCalc(false);
+        }
+      });
+    }
 
     // Add Phase Buttons
     document.getElementById('btnAddDeliveryPhase').addEventListener('click', () => {
