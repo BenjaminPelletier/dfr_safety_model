@@ -827,9 +827,9 @@
           </div>
         </div>
 
-        <!-- In-and-Back Operations Volume Calculator Toggle -->
+        <!-- Out-and-Back Operations Volume Calculator Toggle -->
         <div>
-          <span class="details-toggle" id="toggleIabCalc">🔄 In-and-Back Operations ▼</span>
+          <span class="details-toggle" id="toggleIabCalc">🔄 Out-and-Back Operations ▼</span>
           <div id="iabCalcPanel" style="display: none; margin-top: 8px; padding: 14px; background: var(--bg-card-alt); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start;">
               <!-- Inputs Column -->
@@ -1397,9 +1397,25 @@
     sachs_v2_reference: () => {
       const R_m = 5.0 * 1609.344; // 5 miles = 8046.72 m
       const H_m = 350.0 * 0.3048; // 350 ft = 106.68 m
+      const iabState = {
+        rdfr: 300.0,
+        rdfr_unit: 'm',
+        dhub: 3.0 * 1609.344,
+        dhub_unit: 'mi',
+        rops: R_m,
+        rops_unit: 'mi',
+        hops: H_m,
+        hops_unit: 'ft',
+        tdel: 45.0 / 578.4,
+        tdel_unit: 's',
+        ttol: 0.0,
+        ttol_unit: 's'
+      };
+      const iabCalc = computeInAndBack(iabState);
+      const effectiveVops = iabCalc && iabCalc.valid ? iabCalc.Vops : (Math.PI * Math.pow(R_m, 2) * H_m);
       return {
         universal: {
-          tn: 0.0,
+          tn: -900.0, // Negative notice (-15 min = -TA) to model un-preempted continuous delivery launches matching Sachs Layer 1 simulation
           tn_unit: 'min',
           ta: 900.0,
           ta_unit: 'min',
@@ -1409,27 +1425,14 @@
           tb_unit: 'min',
           rb: 1000.0 / (12.0 * 3600.0), // 1,000 deliveries / 12 hr = 83.33 flights/hr
           rb_unit: 'flights/hr',
-          vops: Math.PI * Math.pow(R_m, 2) * H_m,
+          vops: effectiveVops,
           vops_unit: 'm3',
           rops: R_m,
           rops_unit: 'mi',
           hops: H_m,
           hops_unit: 'ft'
         },
-        iab: {
-          rdfr: 1.0 * 1609.344,
-          rdfr_unit: 'mi',
-          dhub: 2.0 * 1609.344,
-          dhub_unit: 'mi',
-          rops: R_m,
-          rops_unit: 'mi',
-          hops: H_m,
-          hops_unit: 'ft',
-          tdel: 0.08,
-          tdel_unit: '%',
-          ttol: 0.10,
-          ttol_unit: '%'
-        },
+        iab: iabState,
         deliveryPhases: [
           {
             id: 'del_1',
@@ -1494,7 +1497,11 @@
             duration_unit: 'min'
           }
         ],
-        axMatrix: {}
+        axMatrix: {
+          '0_0': 1.87,
+          '1_0': 1.87,
+          '2_0': 1.87
+        }
       };
     }
   };
@@ -1691,9 +1698,9 @@
     };
   }
 
-  // --- IN-AND-BACK OPERATIONS CALCULATOR ENGINE ---
+  // --- OUT-AND-BACK OPERATIONS CALCULATOR ENGINE ---
   function computeInAndBack(iab) {
-    if (!iab) return { valid: false, reason: 'No In-and-Back state provided.' };
+    if (!iab) return { valid: false, reason: 'No Out-and-Back state provided.' };
 
     const Rdfr = iab.rdfr !== undefined ? iab.rdfr : 1000.0;
     const D = iab.dhub !== undefined ? iab.dhub : 2000.0;
@@ -2503,7 +2510,7 @@
       }
     });
 
-    // In-and-Back Operations Calculator Input Bindings
+    // Out-and-Back Operations Calculator Input Bindings
     if (!state.iab) state.iab = getDefaultState().iab;
 
     const iabRdfrInput = document.getElementById('input_iab_rdfr');
@@ -3235,14 +3242,14 @@
       toggleGeom.textContent = isHidden ? '📐 Homogenous Operations in a Cylinder ▲' : '📐 Homogenous Operations in a Cylinder ▼';
     });
 
-    // In-and-Back Calculator Toggle
+    // Out-and-Back Calculator Toggle
     const toggleIab = document.getElementById('toggleIabCalc');
     const iabPanel = document.getElementById('iabCalcPanel');
     if (toggleIab && iabPanel) {
       toggleIab.addEventListener('click', () => {
         const isHidden = iabPanel.style.display === 'none';
         iabPanel.style.display = isHidden ? 'block' : 'none';
-        toggleIab.textContent = isHidden ? '🔄 In-and-Back Operations ▲' : '🔄 In-and-Back Operations ▼';
+        toggleIab.textContent = isHidden ? '🔄 Out-and-Back Operations ▲' : '🔄 Out-and-Back Operations ▼';
         if (isHidden) {
           updateInAndBackCalc(false);
         }
